@@ -52,7 +52,7 @@
         "laminas/laminas-mail": "^2.25",
         "gyselroth/mongodb-php-task-scheduler": "dev-php_update_8.2#bc911c3",
         "hassankhan/config": "^3.2",
-        "symfony/yaml": "~3.1",
+        "symfony/yaml": "^7.4",
         "monolog/monolog": "^2.0.0-beta1",
         "bramus/monolog-colored-line-formatter": "~2.0",
         "laminas/laminas-servicemanager": "^3.21",
