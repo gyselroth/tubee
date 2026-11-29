@@ -44,7 +44,7 @@
         "ext-apcu": "*",
         "ext-json":  "*",
         "gyselroth/micro-auth": "^1.1.1",
-        "gyselroth/micro-container": "dev-php82#fa4d3c1",
+        "gyselroth/micro-container": "dev-php82#f7d6b59",
         "psr/http-factory": "^1.0.0",
         "psr/container": "^1.0.0",
         "mongodb/mongodb": "^2.2",
