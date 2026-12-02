@@ -177,7 +177,7 @@ class Sync extends AbstractJob
 
                 $this->scheduler->addJob(Mail::class, $mail->toString(), [
                     Scheduler::OPTION_RETRY => 1,
-                    Scheduler::OPTION_FORCE_SPAWN => true,
+                    Scheduler::OPTION_FORCE_SPAWN => false,
                 ]);
             }
 
