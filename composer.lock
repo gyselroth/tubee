@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7cfe177097e4311f8676ba8aa27a16c8",
+    "content-hash": "92c575edae742126f9bdf2f27e9718de",
     "packages": [
         {
             "name": "bramus/ansi-php",
@@ -1287,11 +1287,11 @@
         },
         {
             "name": "gyselroth/mongodb-php-task-scheduler",
-            "version": "dev-php_update_8.2",
+            "version": "v4.1.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gyselroth/php-task-scheduler",
-                "reference": "bc911c3"
+                "reference": "d78913872d3c2c137515b591024edd50d9338c64"
             },
             "require": {
                 "ext-mongodb": "*",
@@ -1334,7 +1334,7 @@
                 "mongodb",
                 "task-scheduler"
             ],
-            "time": "2026-11-29T20:47:22+00:00"
+            "time": "2026-12-02T23:12:53+00:00"
         },
         {
             "name": "gyselroth/stream-iterator",
@@ -9754,7 +9754,6 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "gyselroth/micro-container": 20,
-        "gyselroth/mongodb-php-task-scheduler": 20,
         "helmich/mongomock": 20,
         "icewind/smb": 20
     },

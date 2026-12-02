@@ -48,7 +48,7 @@ class AttributeMap implements AttributeMapInterface
     /**
      * Init attribute map.
      */
-    public function __construct(array $map = [], V8Engine $v8, LoggerInterface $logger)
+    public function __construct(array $map, V8Engine $v8, LoggerInterface $logger)
     {
         $this->map = $map;
         $this->logger = $logger;
