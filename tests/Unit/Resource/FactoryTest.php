@@ -24,7 +24,7 @@ class FactoryTest extends TestCase
     protected $db;
     protected $factory;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->db = new MockDatabase('foobar', [
             'typeMap' => [

@@ -30,7 +30,7 @@ class CollectionTest extends TestCase
 {
     protected $datatype;
 
-    public function setUp()
+    public function setUp(): void
     {
         $mandator = $this->createMock(ResourceNamespaceInterface::class);
         $mandator->method('getIdentifier')->willReturn('foo');

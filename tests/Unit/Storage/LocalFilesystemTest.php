@@ -20,7 +20,7 @@ class LocalFilesystemTest extends TestCase
 {
     protected $storage;
 
-    public function setUp()
+    public function setUp(): void
     {
         file_put_contents(__DIR__.'/Mock/bar.csv', 'bar;bar');
         file_put_contents(__DIR__.'/Mock/foo.csv', 'foo;foo');

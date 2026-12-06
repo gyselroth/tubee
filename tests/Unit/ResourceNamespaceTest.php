@@ -24,7 +24,7 @@ class ResourceNamespaceTest extends TestCase
 {
     protected $namespace;
 
-    public function setUp()
+    public function setUp(): void
     {
         $collection = $this->createMock(CollectionFactory::class);
         $collection->method('getOne')->willReturn(
