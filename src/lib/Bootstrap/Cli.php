@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Bootstrap;
 
-//use Bramus\Monolog\Formatter\ColoredLineFormatter;
+// use Bramus\Monolog\Formatter\ColoredLineFormatter;
 use GetOpt\GetOpt;
 use Monolog\Handler\FilterHandler;
 use Monolog\Handler\StreamHandler;
@@ -76,7 +76,7 @@ class Cli extends AbstractBootstrap
             $this->getopt->process();
         } catch (\Exception $e) {
             $this->logger->debug('Some cli input failed', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'exception' => $e,
             ]);
         }
@@ -159,14 +159,14 @@ class Cli extends AbstractBootstrap
             $level = (4 - strlen($level)) * 100;
         }
 
-        //$formatter = new ColoredLineFormatter();
+        // $formatter = new ColoredLineFormatter();
         $handler = new StreamHandler('php://stderr', Logger::EMERGENCY);
-        //$handler->setFormatter($formatter);
+        // $handler->setFormatter($formatter);
         $this->logger->pushHandler($handler);
 
         $handler = new StreamHandler('php://stdout', $level);
         $filter = new FilterHandler($handler, $level, Logger::ERROR);
-        //$handler->setFormatter($formatter);
+        // $handler->setFormatter($formatter);
 
         $this->logger->pushHandler($filter);
 
@@ -180,7 +180,7 @@ class Cli extends AbstractBootstrap
     {
         set_exception_handler(function ($e) {
             $this->logger->emergency('uncaught exception: '.$e->getMessage(), [
-                'category' => get_class($this),
+                'category' => static::class,
                 'exception' => $e,
             ]);
 

@@ -11,16 +11,12 @@ declare(strict_types=1);
 
 namespace Tubee\Rest\Middlewares;
 
-use InvalidArgumentException;
 use Middlewares\Utils\RequestHandlerContainer;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use ReflectionException;
-use ReflectionMethod;
-use RuntimeException;
 
 class RequestHandler implements MiddlewareInterface
 {
@@ -37,7 +33,7 @@ class RequestHandler implements MiddlewareInterface
     /**
      * Set the resolver instance.
      */
-    public function __construct(ContainerInterface $container = null)
+    public function __construct(?ContainerInterface $container = null)
     {
         $this->container = $container ?: new RequestHandlerContainer();
     }
@@ -57,7 +53,7 @@ class RequestHandler implements MiddlewareInterface
      */
     public function process(
         ServerRequestInterface $request,
-        RequestHandlerInterface $handler
+        RequestHandlerInterface $handler,
     ): ResponseInterface {
         $requestHandler = $request->getAttribute($this->handlerAttribute);
 
@@ -84,7 +80,7 @@ class RequestHandler implements MiddlewareInterface
             return call_user_func_array($requestHandler, [$request, $handler]);
         }
 
-        throw new RuntimeException(sprintf('Invalid request handler: %s', gettype($requestHandler)));
+        throw new \RuntimeException(sprintf('Invalid request handler: %s', gettype($requestHandler)));
     }
 
     /**
@@ -94,7 +90,7 @@ class RequestHandler implements MiddlewareInterface
     {
         try {
             $return = [];
-            $meta = new ReflectionMethod($handle[0], $handle[1]);
+            $meta = new \ReflectionMethod($handle[0], $handle[1]);
             $params = $meta->getParameters();
             $request_params = $request->getAttributes();
 
@@ -130,7 +126,7 @@ class RequestHandler implements MiddlewareInterface
                 }
 
                 if (null === $param_value && false === $optional) {
-                    throw new InvalidArgumentException('misssing required input parameter '.$param->name);
+                    throw new \InvalidArgumentException('misssing required input parameter '.$param->name);
                 }
 
                 $return[$param->name] = $this->convertParam(
@@ -140,8 +136,8 @@ class RequestHandler implements MiddlewareInterface
             }
 
             return $return;
-        } catch (ReflectionException $e) {
-            throw new InvalidArgumentException('misssing or invalid required request parameter');
+        } catch (\ReflectionException $e) {
+            throw new \InvalidArgumentException('misssing or invalid required request parameter');
         }
     }
 
@@ -154,27 +150,27 @@ class RequestHandler implements MiddlewareInterface
             case 'bool':
                 return (bool) $value;
 
-            break;
+                break;
             case 'int':
                 return (int) $value;
 
-            break;
+                break;
             case 'float':
                 return (float) $value;
 
-            break;
+                break;
             case 'array':
                 return (array) $value;
 
-            break;
+                break;
             default:
                 if (class_exists($type) && !($value instanceof $type)) {
                     return new $type($value);
                 }
 
-                    return $value;
+                return $value;
 
-            break;
+                break;
         }
     }
 }

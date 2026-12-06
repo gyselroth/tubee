@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee;
 
-use DateTime;
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TaskScheduler\JobInterface as TaskJobInterface;
@@ -110,7 +108,7 @@ class Job extends AbstractResource implements JobInterface
                     'status' => true,
                     'last_process' => [
                         'process' => (string) $process['_id'],
-                        'next' => $process['options']['at'] === 0 ? null : (new DateTime('@'.(string) $process['options']['at']))->format('c'),
+                        'next' => $process['options']['at'] === 0 ? null : (new \DateTime('@'.(string) $process['options']['at']))->format('c'),
                         'started' => $process['started'] === null ? null : $process['started']->toDateTime()->format('c'),
                         'ended' => $process['ended'] === null ? null : $process['ended']->toDateTime()->format('c'),
                         'result' => TaskJobInterface::STATUS_MAP[$process['status']],
@@ -126,7 +124,7 @@ class Job extends AbstractResource implements JobInterface
     /**
      * {@inheritdoc}
      */
-    public function getLogs(array $query = [], ?int $offset = null, ?int $limit = null, ?array $sort = []): Generator
+    public function getLogs(array $query = [], ?int $offset = null, ?int $limit = null, ?array $sort = []): \Generator
     {
         $query['context.job'] = (string) $this->getId();
 
@@ -152,7 +150,7 @@ class Job extends AbstractResource implements JobInterface
     /**
      * {@inheritdoc}
      */
-    public function getProcesses(array $query = [], ?int $offset = null, ?int $limit = null, array $sort = []): Generator
+    public function getProcesses(array $query = [], ?int $offset = null, ?int $limit = null, array $sort = []): \Generator
     {
         $query['job'] = $this->getId();
 

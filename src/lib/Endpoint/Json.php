@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use Helmich\MongoMock\MockCollection;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -124,7 +123,7 @@ class Json extends AbstractFile
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $filter = $this->transformQuery($query);
         $this->logGetAll($filter);
@@ -156,7 +155,7 @@ class Json extends AbstractFile
             $this->files[$resource_key]['content'][] = $object;
 
             $this->logger->debug('create new json object on endpoint ['.$this->name.'] with values [{values}]', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'values' => $object,
             ]);
         }
@@ -169,7 +168,7 @@ class Json extends AbstractFile
      */
     public function getDiff(AttributeMapInterface $map, array $diff): array
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support getDiff(), use flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support getDiff(), use flush=true');
     }
 
     /**
@@ -177,7 +176,7 @@ class Json extends AbstractFile
      */
     public function change(AttributeMapInterface $map, array $diff, array $object, EndpointObjectInterface $endpoint_object, bool $simulate = false): ?string
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support change(), use flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support change(), use flush=true');
     }
 
     /**
@@ -185,7 +184,7 @@ class Json extends AbstractFile
      */
     public function delete(AttributeMapInterface $map, array $object, EndpointObjectInterface $endpoint_object, bool $simulate = false): bool
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support delete(), use flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support delete(), use flush=true');
     }
 
     /**

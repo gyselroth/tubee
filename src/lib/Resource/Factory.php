@@ -11,11 +11,8 @@ declare(strict_types=1);
 
 namespace Tubee\Resource;
 
-use Closure;
 use Garden\Schema\ArrayRefLookup;
 use Garden\Schema\Schema;
-use Generator;
-use InvalidArgumentException;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\BSON\UTCDateTime;
@@ -30,7 +27,7 @@ class Factory
     /**
      * OpenAPI.
      */
-    const SPEC = __DIR__.'/../Rest/v1/openapi.yml';
+    public const SPEC = __DIR__.'/../Rest/v1/openapi.yml';
 
     /**
      * Logger.
@@ -69,7 +66,7 @@ class Factory
     {
         if ($this->cache->has($kind)) {
             $this->logger->debug('found resource kind ['.$kind.'] in cache', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return $this->cache->get($kind);
@@ -79,7 +76,7 @@ class Factory
         $key = 'core.v1.'.$kind;
 
         if (!isset($spec['components']['schemas'][$key])) {
-            throw new InvalidArgumentException('provided resource kind is invalid');
+            throw new \InvalidArgumentException('provided resource kind is invalid');
         }
 
         $schema = new Schema($spec['components']['schemas'][$key]);
@@ -96,7 +93,7 @@ class Factory
     public function validate(array $resource): array
     {
         $this->logger->debug('validate resource [{resource}] against schema', [
-            'category' => get_class($this),
+            'category' => static::class,
             'resource' => $resource,
         ]);
 
@@ -105,7 +102,7 @@ class Factory
         ]);
 
         $this->logger->debug('clean resource [{resource}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'resource' => $resource,
         ]);
 
@@ -125,7 +122,7 @@ class Factory
         ];
 
         $this->logger->debug('add new resource to ['.$collection->getCollectionName().']', [
-            'category' => get_class($this),
+            'category' => static::class,
             'resource' => $resource,
         ]);
 
@@ -137,7 +134,7 @@ class Factory
         $id = $result->getInsertedId();
 
         $this->logger->info('created new resource ['.$id.'] in ['.$collection->getCollectionName().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return $id;
@@ -149,7 +146,7 @@ class Factory
     public function updateIn(Collection $collection, ResourceInterface $resource, array $update, bool $simulate = false): bool
     {
         $this->logger->debug('update resource ['.$resource->getId().'] in ['.$collection->getCollectionName().']', [
-            'category' => get_class($this),
+            'category' => static::class,
             'update' => $update,
         ]);
 
@@ -159,11 +156,11 @@ class Factory
 
         if (!isset($update['data']) || $resource->getData() === $update['data']) {
             $this->logger->info('resource ['.$resource->getId().'] version ['.$resource->getVersion().'] in ['.$collection->getCollectionName().'] is already up2date', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         } else {
             $this->logger->info('add new history record for resource ['.$resource->getId().'] in ['.$collection->getCollectionName().']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $op['$set']['changed'] = new UTCDateTime();
@@ -180,7 +177,7 @@ class Factory
         $result = $collection->updateOne(['_id' => $resource->getId()], $op);
 
         $this->logger->info('updated [{modified}/{match}] resource ['.$resource->getId().'] in ['.$collection->getCollectionName().']', [
-            'category' => get_class($this),
+            'category' => static::class,
             'match' => $result->getMatchedCount(),
             'modified' => $result->getModifiedCount(),
         ]);
@@ -194,7 +191,7 @@ class Factory
     public function deleteFrom(Collection $collection, ObjectIdInterface $id, bool $simulate = false): bool
     {
         $this->logger->info('delete resource ['.$id.'] from ['.$collection->getCollectionName().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if ($simulate === true) {
@@ -204,7 +201,7 @@ class Factory
         $result = $collection->deleteOne(['_id' => $id]);
 
         $this->logger->info('removed resource ['.$id.'] in ['.$collection->getCollectionName().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return true;
@@ -213,7 +210,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAllFrom(Collection $collection, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null, ?Closure $build = null): Generator
+    public function getAllFrom(Collection $collection, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null, ?\Closure $build = null): \Generator
     {
         $total = 0;
 
@@ -242,7 +239,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watchFrom(Collection $collection, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = [], ?Closure $build = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watchFrom(Collection $collection, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = [], ?\Closure $build = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $pipeline = $query;
         if (!empty($pipeline)) {
@@ -309,7 +306,7 @@ class Factory
     public function initResource(ResourceInterface $resource)
     {
         $this->logger->debug('initialized resource ['.$resource->getId().'] as ['.get_class($resource).']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return $resource;
@@ -344,7 +341,7 @@ class Factory
                         $new[$key][$sub_key] = $this->prepareQuery($sub);
                     }
 
-                break;
+                    break;
                 default:
                     $new['fullDocument.'.$key] = $value;
             }

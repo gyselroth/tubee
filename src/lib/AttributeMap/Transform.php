@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\AttributeMap;
 
-use InvalidArgumentException;
 use MongoDB\BSON\Binary;
 
 class Transform
@@ -25,37 +24,37 @@ class Transform
             case AttributeMapInterface::TYPE_ARRAY:
                 return array_values((array) $value);
 
-            break;
+                break;
             case AttributeMapInterface::TYPE_STRING:
                 return (string) $value;
 
-            break;
+                break;
             case AttributeMapInterface::TYPE_INT:
                 return (int) $value;
 
-            break;
+                break;
             case AttributeMapInterface::TYPE_BOOL:
                 return (bool) $value;
 
-            break;
+                break;
             case AttributeMapInterface::TYPE_FLOAT:
                 return (float) $value;
 
-            break;
+                break;
             case AttributeMapInterface::TYPE_NULL:
                 return null;
 
-            break;
+                break;
             case AttributeMapInterface::TYPE_BINARY:
                 return new Binary($value, Binary::TYPE_GENERIC);
 
-            break;
+                break;
             default:
                 if (is_object($value)) {
                     return $value;
                 }
 
-                throw new InvalidArgumentException('invalid type set for attribute '.$attribute);
+                throw new \InvalidArgumentException('invalid type set for attribute '.$attribute);
         }
     }
 }

@@ -11,11 +11,9 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint\Mysql;
 
-use mysqli;
-use mysqli_stmt;
 use Psr\Log\LoggerInterface;
 
-class Wrapper extends mysqli
+class Wrapper extends \mysqli
 {
     /**
      * Logger.
@@ -111,7 +109,7 @@ class Wrapper extends mysqli
     public function query($query, $resultmode = null)
     {
         $this->logger->debug('execute sql query ['.$query.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $result = parent::query($query);
@@ -126,33 +124,33 @@ class Wrapper extends mysqli
     /**
      * Prepare query.
      */
-    public function prepareValues(string $query, array $values): mysqli_stmt
+    public function prepareValues(string $query, array $values): \mysqli_stmt
     {
         $this->logger->debug('prepare and execute sql query ['.$query.'] with values [{values}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'values' => $values,
         ]);
 
         $stmt = $this->prepare($query);
 
-        if (!($stmt instanceof mysqli_stmt)) {
+        if (!$stmt instanceof \mysqli_stmt) {
             throw new Exception\InvalidQuery('failed to prepare sql query with error '.$this->error.' ('.$this->errno.')');
         }
 
         $types = '';
         foreach ($values as $attr => $value) {
             switch (gettype($value)) {
-            case 'integer':
-                $types .= 'i';
+                case 'integer':
+                    $types .= 'i';
 
-            break;
-            case 'double':
-                $types .= 'd';
+                    break;
+                case 'double':
+                    $types .= 'd';
 
-            break;
-            default:
-            case 'string':
-                $types .= 's';
+                    break;
+                default:
+                case 'string':
+                    $types .= 's';
             }
         }
 

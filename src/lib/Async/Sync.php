@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Async;
 
+use Laminas\Mail\Message;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\UTCDateTime;
 use MongoDB\Database;
@@ -26,7 +27,6 @@ use Tubee\Helper;
 use Tubee\Log\MongoDBFormatter;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
-use Laminas\Mail\Message;
 
 class Sync extends AbstractJob
 {
@@ -172,7 +172,7 @@ class Sync extends AbstractJob
             foreach ($job['data']['notification']['receiver'] as $receiver) {
                 $mail->setTo($receiver);
                 $this->logger->debug('send process notification ['.$job['_id'].'] to ['.$receiver.']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 $this->scheduler->addJob(Mail::class, $mail->toString(), [
@@ -184,8 +184,8 @@ class Sync extends AbstractJob
             return true;
         }
         $this->logger->debug('no notification message is sent for job ['.$job['_id'].'] with status ['.$status.']', [
-                'category' => get_class($this),
-            ]);
+            'category' => static::class,
+        ]);
 
         return false;
     }
@@ -201,7 +201,7 @@ class Sync extends AbstractJob
             }
 
             $this->logger->debug('wait for child stack ['.count($this->stack).'] to be finished', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $i = 0;
@@ -254,7 +254,7 @@ class Sync extends AbstractJob
 
                 if (isset($parentJob['status']) && in_array($parentJob['status'], JobInterface::FAILED_JOBS)) {
                     $this->logger->debug('parent job ['.$parentJob['_id'].'] not running anymore. do not add new child job', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     continue;
@@ -296,7 +296,7 @@ class Sync extends AbstractJob
             $this->export($collection, $this->getFilter(), ['name' => $endpoint->getName()], $this->data['simulate'], $this->data['ignore']);
         } else {
             $this->logger->warning('skip endpoint ['.$endpoint->getIdentifier().'], endpoint type is neither source nor destination', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         }
 
@@ -350,7 +350,7 @@ class Sync extends AbstractJob
     protected function export(CollectionInterface $collection, array $filter = [], array $endpoints = [], bool $simulate = false, bool $ignore = false): bool
     {
         $this->logger->info('start export to destination endpoints from data type ['.$collection->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $endpoints = iterator_to_array($collection->getDestinationEndpoints($endpoints));
@@ -368,21 +368,21 @@ class Sync extends AbstractJob
         $i = 0;
 
         $this->logger->debug('export a total amount of ['.$total.'] objects to endpoint', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         foreach ($collection->getObjects($filter) as $id => $object) {
             $this->updateProgress(($total === 0) ? 0 : $i / $total * 100);
             ++$i;
             $this->logger->debug('process ['.$i.'] export for object ['.(string) $id.'] - [{fields}] from data type ['.$collection->getIdentifier().']', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'fields' => array_keys($object->toArray()),
             ]);
 
             foreach ($endpoints as $ep) {
                 $identifier = $ep->getIdentifier();
                 $this->logger->info('start export to destination endpoint ['.$identifier.']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 if (!isset($workflows[$identifier])) {
@@ -390,7 +390,7 @@ class Sync extends AbstractJob
 
                     if (count($workflows[$identifier]) === 0) {
                         $this->logger->warning('no workflows available in destination endpoint ['.$ep->getIdentifier().'], skip export', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
 
                         continue;
@@ -400,29 +400,29 @@ class Sync extends AbstractJob
                 try {
                     foreach ($workflows[$identifier] as $workflow) {
                         $this->logger->debug('start workflow ['.$workflow->getIdentifier().'] [ensure='.$workflow->getEnsure().'] for the current object', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
 
                         if ($workflow->export($object, $this, $simulate) === true) {
                             $this->logger->debug('workflow ['.$workflow->getIdentifier().'] executed for the object ['.(string) $id.'], skip any further workflows for the current data object', [
-                                'category' => get_class($this),
+                                'category' => static::class,
                             ]);
 
                             continue 2;
                         }
                         $this->logger->debug('skip workflow ['.$workflow->getIdentifier().'] for object ['.(string) $id.'], condition does not match or unusable ensure', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
                     }
 
                     $this->logger->debug('no workflow were executed within endpoint ['.$identifier.'] for the current object', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
                 } catch (\Throwable $e) {
                     ++$this->error_count;
 
                     $this->logger->error('failed export object to destination endpoint ['.$identifier.']', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                         'object' => $object->getId(),
                         'exception' => $e,
                     ]);
@@ -436,7 +436,7 @@ class Sync extends AbstractJob
 
         if (count($endpoints) === 0) {
             $this->logger->warning('no destination endpoint available for collection ['.$collection->getIdentifier().'], skip export', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return true;
@@ -455,7 +455,7 @@ class Sync extends AbstractJob
     protected function import(CollectionInterface $collection, array $filter = [], array $endpoints = [], bool $simulate = false, bool $ignore = false): bool
     {
         $this->logger->info('start import from source endpoints into data type ['.$collection->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $endpoints = $collection->getSourceEndpoints($endpoints);
@@ -464,7 +464,7 @@ class Sync extends AbstractJob
         foreach ($endpoints as $ep) {
             $identifier = $ep->getIdentifier();
             $this->logger->info('start import from source endpoint ['.$identifier.']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             if ($ep->flushRequired()) {
@@ -477,7 +477,7 @@ class Sync extends AbstractJob
 
                 if (count($workflows[$identifier]) === 0) {
                     $this->logger->warning('no workflows available in source endpoint ['.$ep->getIdentifier().'], skip import', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     continue;
@@ -491,36 +491,36 @@ class Sync extends AbstractJob
                 $this->updateProgress(($total === 0) ? 0 : $i / $total * 100);
                 ++$i;
                 $this->logger->debug('process object ['.$i.'] import for object ['.$object->getId().'] into data type ['.$collection->getIdentifier().']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'attributes' => $object,
                 ]);
 
                 try {
                     foreach ($workflows[$identifier] as $workflow) {
                         $this->logger->debug('start workflow ['.$workflow->getIdentifier().'] [ensure='.$workflow->getEnsure().'] for the current object', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
 
                         if ($workflow->import($collection, $object, $this, $simulate) === true) {
                             $this->logger->debug('workflow ['.$workflow->getIdentifier().'] executed for the object ['.(string) $object->getId().'], skip any further workflows for the current data object', [
-                                'category' => get_class($this),
+                                'category' => static::class,
                             ]);
 
                             continue 2;
                         }
                         $this->logger->debug('skip workflow ['.$workflow->getIdentifier().'] for object ['.(string) $object->getId().'], condition does not match or unusable ensure', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
                     }
 
                     $this->logger->debug('no workflow were executed within endpoint ['.$identifier.'] for the current object', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
                 } catch (\Throwable $e) {
                     ++$this->error_count;
 
                     $this->logger->error('failed import data object from source endpoint ['.$identifier.']', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                         'namespace' => $collection->getResourceNamespace()->getName(),
                         'collection' => $collection->getName(),
                         'endpoint' => $ep->getName(),
@@ -537,7 +537,7 @@ class Sync extends AbstractJob
                 $this->garbageCollector($collection, $ep, $simulate, $ignore);
             } else {
                 $this->logger->info('skip garbage collection, a query has been issued for import', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
             }
 
@@ -546,7 +546,7 @@ class Sync extends AbstractJob
 
         if ($endpoints->getReturn() === 0) {
             $this->logger->warning('no source endpoint available for collection ['.$collection->getIdentifier().'], skip import', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return true;
@@ -563,13 +563,13 @@ class Sync extends AbstractJob
         $this->logger->info('start garbage collector workflows from data type [{identifier}] for data objects older than [{timestamp}] (last_sync)', [
             'timestamp' => $this->timestamp,
             'identifier' => $collection->getIdentifier(),
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $workflows = iterator_to_array($endpoint->getWorkflows(['kind' => 'GarbageWorkflow']));
         if (count($workflows) === 0) {
             $this->logger->info('no garbage workflows available in ['.$endpoint->getIdentifier().'], skip garbage collection', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return false;
@@ -586,14 +586,14 @@ class Sync extends AbstractJob
 
         if ($relationObject) {
             $this->logger->info('run garbage workflows for relations', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return $this->relationGarbageCollector($collection, $endpoint, $workflows, $simulate);
         }
 
         $this->logger->info('run garbage workflows for DataObjects', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return $this->objectGarbageCollector($endpoint, $collection, $workflows, $simulate, $ignore);
@@ -618,18 +618,18 @@ class Sync extends AbstractJob
         foreach ($collection->getObjects($filter, false) as $id => $object) {
             ++$i;
             $this->logger->debug('process ['.$i.'] garbage workflows for garbage object ['.$id.'] from data type ['.$collection->getIdentifier().']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             try {
                 foreach ($workflows as $workflow) {
                     $this->logger->debug('start workflow ['.$workflow->getIdentifier().'] for the current garbage object', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     if ($workflow->cleanup($object, $this, $simulate) === true) {
                         $this->logger->debug('workflow ['.$workflow->getIdentifier().'] executed for the current garbage object, skip any further workflows for the current garbage object', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
 
                         break;
@@ -637,7 +637,7 @@ class Sync extends AbstractJob
                 }
             } catch (\Exception $e) {
                 $this->logger->error('failed execute garbage collector for object ['.$id.'] from collection ['.$collection->getIdentifier().']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'exception' => $e,
                 ]);
 
@@ -660,7 +660,7 @@ class Sync extends AbstractJob
         $key = join('/', [$namespace->getName(), $collection->getName(), $endpoint->getName()]);
 
         $this->logger->info('mark all relation data objects older than [{timestamp}] (last_sync) as garbage', [
-            'class' => get_class($this),
+            'class' => static::class,
             'timestamp' => $this->timestamp,
         ]);
 
@@ -680,18 +680,18 @@ class Sync extends AbstractJob
         foreach ($garbageRelations as $relation) {
             ++$i;
             $this->logger->debug('process ['.$i.'] garbage workflows for garbage relation ['.$relation['name'].'] from data type ['.$collection->getIdentifier().']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             try {
                 foreach ($workflows as $workflow) {
                     $this->logger->debug('start workflow ['.$workflow->getIdentifier().'] for the current garbage relation', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     if ($workflow->relationCleanup($this->db->{'relations'}, $relation, $this, $namespace, $endpoint, $workflow, $simulate) === true) {
                         $this->logger->debug('workflow ['.$workflow->getIdentifier().'] executed for the current garbage object, skip any further workflows for the current garbage object', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                         ]);
 
                         break;
@@ -699,7 +699,7 @@ class Sync extends AbstractJob
                 }
             } catch (\Exception $e) {
                 $this->logger->error('failed execute garbage collector for relation ['.$relation['name'].'] from collection ['.$collection->getIdentifier().']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'exception' => $e,
                 ]);
             }
@@ -712,7 +712,7 @@ class Sync extends AbstractJob
     {
         if ($job_data['notification']['enabled'] === false) {
             $this->logger->debug('skip notification for process ['.$job_id.'], notification is disabled', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return false;
@@ -720,7 +720,7 @@ class Sync extends AbstractJob
 
         if (count($job_data['notification']['receiver']) === 0) {
             $this->logger->debug('skip notification for process ['.$job_id.'], no receiver configured', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return false;

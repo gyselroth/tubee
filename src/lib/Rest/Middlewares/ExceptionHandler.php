@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest\Middlewares;
 
 use Garden\Schema\ValidationException;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Exception\NotAuthenticated;
 use Psr\Http\Message\ResponseInterface;
@@ -19,9 +20,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 use Tubee\Rest\Exception\ExceptionInterface;
-use Laminas\Diactoros\Response;
 
 class ExceptionHandler implements MiddlewareInterface
 {
@@ -63,7 +62,7 @@ class ExceptionHandler implements MiddlewareInterface
     /**
      * Sends a exception response to the client.
      */
-    public function sendException(Throwable $exception, ServerRequestInterface $request): ResponseInterface
+    public function sendException(\Throwable $exception, ServerRequestInterface $request): ResponseInterface
     {
         $message = $exception->getMessage();
         $class = get_class($exception);
@@ -93,7 +92,7 @@ class ExceptionHandler implements MiddlewareInterface
         }
 
         $this->logger->error('uncaught exception '.$message.']', [
-            'category' => get_class($this),
+            'category' => static::class,
             'exception' => $exception,
         ]);
 

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest\v1;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Identity;
 use Psr\Http\Message\ResponseInterface;
@@ -21,7 +22,6 @@ use Tubee\Acl;
 use Tubee\Rest\Helper;
 use Tubee\User;
 use Tubee\User\Factory as UserFactory;
-use Laminas\Diactoros\Response;
 
 class Users
 {

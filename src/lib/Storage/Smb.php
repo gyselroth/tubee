@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Storage;
 
-use Generator;
 use Icewind\SMB\IServer;
 use Icewind\SMB\IShare;
 use Psr\Log\LoggerInterface;
@@ -60,7 +59,7 @@ class Smb implements StorageInterface
     /**
      * {@inheritdoc}
      */
-    public function openReadStreams(string $pattern): Generator
+    public function openReadStreams(string $pattern): \Generator
     {
         $streams = [];
         $files = $this->getFiles($pattern);
@@ -70,7 +69,7 @@ class Smb implements StorageInterface
 
         foreach ($files as $file) {
             $this->logger->debug('open read stream from file ['.$file.']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $stream = $this->share->read($file);
@@ -90,7 +89,7 @@ class Smb implements StorageInterface
         $path = preg_replace('#/+#', '/', $this->root.DIRECTORY_SEPARATOR.$file);
 
         $this->logger->debug('open read stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = $this->share->read($path);
@@ -110,7 +109,7 @@ class Smb implements StorageInterface
         $path = $this->root.DIRECTORY_SEPARATOR.$file;
 
         $this->logger->debug('open write stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = $this->share->write($path, false);

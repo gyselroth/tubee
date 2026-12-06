@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use InvalidArgumentException;
 use Tubee\Helper;
 
 class Validator
@@ -22,11 +21,11 @@ class Validator
     public static function validate(array $resource): array
     {
         if ($resource['data']['type'] === EndpointInterface::TYPE_SOURCE && (!is_array($resource['data']['options']['import']) || count($resource['data']['options']['import']) === 0)) {
-            throw new InvalidArgumentException('source endpoint must include at least one options.import attribute');
+            throw new \InvalidArgumentException('source endpoint must include at least one options.import attribute');
         }
 
         if ($resource['data']['type'] === EndpointInterface::TYPE_DESTINATION && !isset($resource['data']['options']['filter_one'])) {
-            throw new InvalidArgumentException('destintation endpoint must have single object filter options.filter_one as a string');
+            throw new \InvalidArgumentException('destintation endpoint must have single object filter options.filter_one as a string');
         }
 
         if (isset($resource['data']['options']['filter_one'])) {

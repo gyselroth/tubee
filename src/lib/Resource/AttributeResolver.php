@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Resource;
 
-use Closure;
 use Psr\Http\Message\ServerRequestInterface;
 use Tubee\Secret\Factory as SecretFactory;
 
@@ -65,7 +64,7 @@ class AttributeResolver
     protected static function translateAttributes(array $resolvable, ResourceInterface $resource): array
     {
         foreach ($resolvable as $key => &$value) {
-            if ($value instanceof Closure) {
+            if ($value instanceof \Closure) {
                 $result = $value($resource);
                 if (null === $result) {
                     unset($resolvable[$key]);

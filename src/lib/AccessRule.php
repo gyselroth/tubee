@@ -39,7 +39,7 @@ class AccessRule extends AbstractResource implements AccessRuleInterface
         $resource = [
             'kind' => 'AccessRule',
             'data' => $this->getData(),
-       ];
+        ];
 
         return AttributeResolver::resolve($request, $this, $resource);
     }

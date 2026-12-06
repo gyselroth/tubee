@@ -52,7 +52,7 @@ class AuthAdapter extends AbstractBasic
 
         if (null === $result) {
             $this->logger->info('found no user named ['.$username.'] in database', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return null;
@@ -60,7 +60,7 @@ class AuthAdapter extends AbstractBasic
 
         if (!$result->validatePassword($password)) {
             $this->logger->info('failed match given password for ['.$username.'] with stored hash in database', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return null;

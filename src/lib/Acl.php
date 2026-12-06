@@ -58,7 +58,7 @@ class Acl
     public function isAllowed(ServerRequestInterface $request, Identity $user): bool
     {
         $this->logger->debug('verify access for identity ['.$user->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $roles = $this->role_factory->getAll([
@@ -74,13 +74,13 @@ class Acl
         }
 
         $this->logger->debug('selected access-roles {access-roles}', [
-            'category' => get_class($this),
+            'category' => static::class,
             'access-roles' => $names,
         ]);
 
         if ($names === []) {
             $this->logger->info('no matching access roles for ['.$user->getIdentifier().']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             throw new Exception\NotAllowed('not allowed to call this resource');
@@ -94,7 +94,7 @@ class Acl
         $attributes = $request->getAttributes();
 
         $this->logger->debug('verify access for http request {method}:{uri} using {attributes}', [
-            'category' => get_class($this),
+            'category' => static::class,
             'uri' => $request->getUri(),
             'method' => $method,
             'attributes' => $attributes,
@@ -104,7 +104,7 @@ class Acl
             $data = $rule->getData();
 
             $this->logger->debug('verify access rule ['.$rule->getName().']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             if (empty(array_intersect($names, $data['roles'])) && !in_array('*', $data['roles'])) {
@@ -127,7 +127,7 @@ class Acl
         }
 
         $this->logger->info('access denied for user ['.$user->getIdentifier().'], no access rule match', [
-            'category' => get_class($this),
+            'category' => static::class,
             'roles' => $names,
         ]);
 
@@ -145,7 +145,7 @@ class Acl
             yield $resource;
         }
 
-        if ($resources instanceof Generator) {
+        if ($resources instanceof \Generator) {
             return $resources->getReturn();
         }
 

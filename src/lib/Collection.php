@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
@@ -88,7 +87,7 @@ class Collection extends AbstractResource implements CollectionInterface
     {
         $this->resource = $resource;
         $this->name = $name;
-        $this->collection = 'objects'.'.'.$namespace->getName().'.'.$name;
+        $this->collection = 'objects.'.$namespace->getName().'.'.$name;
         $this->namespace = $namespace;
         $this->schema = $schema;
         $this->endpoint_factory = $endpoint_factory;
@@ -134,7 +133,7 @@ class Collection extends AbstractResource implements CollectionInterface
             'data' => [
                 'schema' => $this->schema->getSchema(),
             ],
-       ];
+        ];
 
         return AttributeResolver::resolve($request, $this, $resource);
     }
@@ -158,7 +157,7 @@ class Collection extends AbstractResource implements CollectionInterface
     /**
      * {@inheritdoc}
      */
-    public function getEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         return $this->endpoint_factory->getAll($this, $endpoints, $offset, $limit, $sort);
     }
@@ -166,7 +165,7 @@ class Collection extends AbstractResource implements CollectionInterface
     /**
      * {@inheritdoc}
      */
-    public function getSourceEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null): Generator
+    public function getSourceEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null): \Generator
     {
         $query = ['data.type' => EndpointInterface::TYPE_SOURCE];
         if ($endpoints !== []) {
@@ -179,7 +178,7 @@ class Collection extends AbstractResource implements CollectionInterface
     /**
      * {@inheritdoc}
      */
-    public function getDestinationEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null): Generator
+    public function getDestinationEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null): \Generator
     {
         $query = ['data.type' => EndpointInterface::TYPE_DESTINATION];
         if ($endpoints !== []) {
@@ -200,7 +199,7 @@ class Collection extends AbstractResource implements CollectionInterface
     /**
      * {@inheritdoc}
      */
-    public function getObjectHistory(ObjectIdInterface $id, ?array $filter = null, ?int $offset = null, ?int $limit = null): Generator
+    public function getObjectHistory(ObjectIdInterface $id, ?array $filter = null, ?int $offset = null, ?int $limit = null): \Generator
     {
         return $this->object_factory->getObjectHistory($this, $id, $filter, $offset, $limit);
     }
@@ -216,7 +215,7 @@ class Collection extends AbstractResource implements CollectionInterface
     /**
      * {@inheritdoc}
      */
-    public function getObjects(array $query = [], bool $include_dataset = true, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getObjects(array $query = [], bool $include_dataset = true, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         return $this->object_factory->getAll($this, $query, $include_dataset, $offset, $limit, $sort);
     }

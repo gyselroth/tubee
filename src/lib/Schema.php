@@ -81,7 +81,7 @@ class Schema implements SchemaInterface
             }
 
             $this->logger->debug('schema attribute ['.$attribute.'] with value [{value}] is valid', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'value' => $data[$attribute],
             ]);
         }

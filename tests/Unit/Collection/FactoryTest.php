@@ -92,7 +92,7 @@ class FactoryTest extends TestCase
         $this->factory->add($this->namespace, $this->getCollectionDefinition('bar'));
         $result = iterator_to_array($this->factory->getAll($this->namespace, [], 1, 1));
         $this->assertCount(1, $result);
-        //$this->assertSame('bar', $result['bar']->getName());
+        // $this->assertSame('bar', $result['bar']->getName());
     }
 
     public function testHas()

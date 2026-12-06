@@ -11,11 +11,10 @@ declare(strict_types=1);
 
 namespace Tubee\Async;
 
-use InvalidArgumentException;
-use Psr\Log\LoggerInterface;
-use TaskScheduler\AbstractJob;
 use Laminas\Mail\Message;
 use Laminas\Mail\Transport\TransportInterface;
+use Psr\Log\LoggerInterface;
+use TaskScheduler\AbstractJob;
 
 class Mail extends AbstractJob
 {
@@ -68,9 +67,9 @@ class Mail extends AbstractJob
                 case 'sender_name':
                     $this->{$option} = $value;
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('invalid option '.$option.' given');
+                    throw new \InvalidArgumentException('invalid option '.$option.' given');
             }
         }
 
@@ -88,7 +87,7 @@ class Mail extends AbstractJob
         $mail->getHeaders()->addHeaderLine('X-Mailer', 'tubee');
 
         $this->logger->debug('send mail ['.$mail->getSubject().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $this->transport->send($mail);

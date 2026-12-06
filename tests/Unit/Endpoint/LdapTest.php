@@ -339,12 +339,12 @@ class LdapTest extends TestCase
     public function testTransformQueryAndFilterAll()
     {
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $this->createMock(LdapClient::class), $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
-        'data' => [
-            'options' => [
-                'filter_all' => json_encode(['objectClass' => 'foo']),
+            'data' => [
+                'options' => [
+                    'filter_all' => json_encode(['objectClass' => 'foo']),
+                ],
             ],
-        ],
-    ]);
+        ]);
 
         $query = [
             'foo' => 'bar',
@@ -421,7 +421,7 @@ class LdapTest extends TestCase
                 '$lte' => 2,
                 '$gte' => 3,
                 '$lt' => 4,
-             ],
+            ],
         ];
 
         $expected = '(&(foo>1)(foo<=2)(foo>=3)(foo<4))';

@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Storage;
 
-use Generator;
 use Psr\Log\LoggerInterface;
 
 class LocalFilesystem implements StorageInterface
@@ -42,7 +41,7 @@ class LocalFilesystem implements StorageInterface
     /**
      * {@inheritdoc}
      */
-    public function openReadStreams(string $pattern): Generator
+    public function openReadStreams(string $pattern): \Generator
     {
         $files = $this->getFiles($pattern);
 
@@ -52,7 +51,7 @@ class LocalFilesystem implements StorageInterface
 
         foreach ($files as $file) {
             $this->logger->debug('open read stream from file ['.$file.']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $stream = fopen($file, 'r');
@@ -72,7 +71,7 @@ class LocalFilesystem implements StorageInterface
         $path = $this->root.DIRECTORY_SEPARATOR.$file;
 
         $this->logger->debug('open read stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = fopen($path, 'r');
@@ -91,7 +90,7 @@ class LocalFilesystem implements StorageInterface
         $path = $this->root.DIRECTORY_SEPARATOR.$file;
 
         $this->logger->debug('open write stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = fopen($path, 'a+');

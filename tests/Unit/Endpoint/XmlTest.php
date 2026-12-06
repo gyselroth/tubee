@@ -207,7 +207,7 @@ class XmlTest extends TestCase
             ->expects($this->once())
             ->method('openWriteStream')
             ->willReturn($stream);
-        $storage->method('openReadStreams')->willReturn((yield));
+        $storage->method('openReadStreams')->willReturn(yield);
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -281,7 +281,7 @@ EOT;
             ->expects($this->once())
             ->method('openWriteStream')
             ->willReturn($stream);
-        $storage->method('openReadStreams')->willReturn((yield));
+        $storage->method('openReadStreams')->willReturn(yield);
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -322,7 +322,7 @@ EOT;
             ->expects($this->once())
             ->method('openWriteStream')
             ->willReturn($stream);
-        $storage->method('openReadStreams')->willReturn((yield));
+        $storage->method('openReadStreams')->willReturn(yield);
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => [
@@ -479,7 +479,7 @@ EOT;
                 '$gte' => 3,
                 '$lt' => 4,
                 '$ne' => 5,
-             ],
+            ],
         ];
 
         $expected = "//*[((foo>'1') and (foo<='2') and (foo>='3') and (foo<'4') and (foo!='5'))]";

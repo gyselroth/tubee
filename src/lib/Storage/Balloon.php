@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Storage;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use Psr\Log\LoggerInterface;
 use Tubee\Storage\Balloon\ApiClient;
@@ -52,7 +51,7 @@ class Balloon implements StorageInterface
     /**
      * {@inheritdoc}
      */
-    public function openReadStreams(string $pattern): Generator
+    public function openReadStreams(string $pattern): \Generator
     {
         $files = $this->getFiles($pattern);
         if (count($files) === 0) {
@@ -62,7 +61,7 @@ class Balloon implements StorageInterface
         $streams = [];
         foreach ($files as $file) {
             $this->logger->debug('open read stream from file ['.$file['id'].']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $stream = $this->balloon->openSocket('/api/v2/nodes/'.$file['id'].'/content');
@@ -82,7 +81,7 @@ class Balloon implements StorageInterface
         $path = '/api/v2/nodes/'.$file.'/content';
 
         $this->logger->debug('open read stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = $this->balloon->openSocket($path);
@@ -99,7 +98,7 @@ class Balloon implements StorageInterface
     public function openWriteStream(string $file)
     {
         $this->logger->debug('open write stream for [php://temp]', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = fopen('php://temp', 'a+');
@@ -120,7 +119,7 @@ class Balloon implements StorageInterface
 
         if ($size === 0) {
             $this->logger->info('skip file of 0 bytes upload to balloon', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return true;
@@ -132,7 +131,7 @@ class Balloon implements StorageInterface
         }
 
         $this->logger->info('upload file to balloon as ['.$file.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $query = [
@@ -154,7 +153,7 @@ class Balloon implements StorageInterface
             ];
 
             $this->logger->debug('upload file chunk ['.$index.'/'.$chunks.'] of total ['.$size.'] bytes to balloon', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
             $result = $this->balloon->restCall('/api/v2/files/chunk', $query, 'PUT');
 

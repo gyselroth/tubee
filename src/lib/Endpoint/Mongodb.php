@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
-use InvalidArgumentException;
 use MongoDB\Collection;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -93,11 +91,11 @@ class Mongodb extends AbstractEndpoint
             }
 
             return [
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ];
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ];
         }
 
         return [];
@@ -106,7 +104,7 @@ class Mongodb extends AbstractEndpoint
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $filter = $this->transformQuery($query);
         $this->logGetAll($filter);
@@ -159,17 +157,17 @@ class Mongodb extends AbstractEndpoint
                 case AttributeMapInterface::ACTION_REPLACE:
                     $result['$set'][$attribute] = $update['value'];
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_REMOVE:
                     $result['$unset'][$attribute] = true;
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_ADD:
                     $result['$addToSet'][$attribute] = $update['value'];
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown diff action '.$update['action'].' given');
+                    throw new \InvalidArgumentException('unknown diff action '.$update['action'].' given');
             }
         }
 

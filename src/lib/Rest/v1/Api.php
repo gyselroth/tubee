@@ -12,10 +12,10 @@ declare(strict_types=1);
 namespace Tubee\Rest\v1;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Laminas\Diactoros\Response;
 
 class Api
 {

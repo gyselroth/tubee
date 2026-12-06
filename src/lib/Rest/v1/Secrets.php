@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest\v1;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Identity;
 use Psr\Http\Message\ResponseInterface;
@@ -22,7 +23,6 @@ use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
 use Tubee\Secret;
 use Tubee\Secret\Factory as SecretFactory;
-use Laminas\Diactoros\Response;
 
 class Secrets
 {

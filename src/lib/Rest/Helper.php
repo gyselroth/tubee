@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Identity;
 use Psr\Http\Message\ResponseInterface;
@@ -19,7 +20,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use StreamIterator\StreamIterator;
 use Tubee\Acl;
 use Tubee\Resource\ResourceInterface;
-use Laminas\Diactoros\Response;
 
 class Helper
 {
@@ -67,7 +67,7 @@ class Helper
      */
     public static function stream(ServerRequestInterface $request, Identity $identity, Acl $acl, iterable $cursor): ResponseInterface
     {
-        //Stream is valid for 5min, after a new requests needs to be sent
+        // Stream is valid for 5min, after a new requests needs to be sent
         ini_set('max_execution_time', '300');
 
         $query = $request->getQueryParams();
@@ -115,7 +115,7 @@ class Helper
      */
     public static function watchAll(ServerRequestInterface $request, Identity $identity, Acl $acl, iterable $cursor): ResponseInterface
     {
-        //Watcher is valid for 5min, after a new requests needs to be sent
+        // Watcher is valid for 5min, after a new requests needs to be sent
         ini_set('max_execution_time', '300');
 
         $query = $request->getQueryParams();

@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\DataObjectRelation;
 
-use Generator;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
@@ -130,7 +129,7 @@ class Factory
     /**
      * Get all from object.
      */
-    public function getAllFromObject(DataObjectInterface $object, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = []): Generator
+    public function getAllFromObject(DataObjectInterface $object, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = []): \Generator
     {
         $relation = [
             'namespace' => $object->getCollection()->getResourceNamespace()->getName(),
@@ -170,7 +169,7 @@ class Factory
                 return $that->build($resource, $related);
             } catch (NotFound $e) {
                 $logger->error('could not resolve related data object, drop relation', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'exception' => $e,
                 ]);
 
@@ -184,7 +183,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
@@ -342,7 +341,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;

@@ -16,19 +16,19 @@ interface AttributeMapInterface
     /**
      * Attribute kinds.
      */
-    const KIND_MAP = 'map';
-    const KIND_STATIC = 'static';
-    const KIND_SCRIPT = 'script';
+    public const KIND_MAP = 'map';
+    public const KIND_STATIC = 'static';
+    public const KIND_SCRIPT = 'script';
 
     /**
      * Ensure states.
      */
-    const ENSURE_EXISTS = 'exists';
-    const ENSURE_LAST = 'last';
-    const ENSURE_ABSENT = 'absent';
-    const ENSURE_MERGE = 'merge';
+    public const ENSURE_EXISTS = 'exists';
+    public const ENSURE_LAST = 'last';
+    public const ENSURE_ABSENT = 'absent';
+    public const ENSURE_MERGE = 'merge';
 
-    const VALID_ENSURES = [
+    public const VALID_ENSURES = [
         self::ENSURE_EXISTS,
         self::ENSURE_LAST,
         self::ENSURE_ABSENT,
@@ -38,25 +38,25 @@ interface AttributeMapInterface
     /**
      * Diff actions.
      */
-    const ACTION_REPLACE = 0;
-    const ACTION_REMOVE = 1;
-    const ACTION_ADD = 2;
+    public const ACTION_REPLACE = 0;
+    public const ACTION_REMOVE = 1;
+    public const ACTION_ADD = 2;
 
     /**
      * Types.
      */
-    const TYPE_STRING = 'string';
-    const TYPE_ARRAY = 'array';
-    const TYPE_INT = 'int';
-    const TYPE_FLOAT = 'float';
-    const TYPE_BOOL = 'bool';
-    const TYPE_NULL = 'null';
-    const TYPE_BINARY = 'binary';
+    public const TYPE_STRING = 'string';
+    public const TYPE_ARRAY = 'array';
+    public const TYPE_INT = 'int';
+    public const TYPE_FLOAT = 'float';
+    public const TYPE_BOOL = 'bool';
+    public const TYPE_NULL = 'null';
+    public const TYPE_BINARY = 'binary';
 
     /**
      * Valid types.
      */
-    const VALID_TYPES = [
+    public const VALID_TYPES = [
         self::TYPE_STRING,
         self::TYPE_ARRAY,
         self::TYPE_INT,

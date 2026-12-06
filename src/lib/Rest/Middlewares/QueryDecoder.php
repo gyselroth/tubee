@@ -11,13 +11,13 @@ declare(strict_types=1);
 
 namespace Tubee\Rest\Middlewares;
 
+use Laminas\Diactoros\Response;
 use MongoDB\BSON\Document;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Tubee\Rest\Exception;
-use Laminas\Diactoros\Response;
 
 class QueryDecoder implements MiddlewareInterface
 {

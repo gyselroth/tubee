@@ -11,11 +11,9 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint\Pdo;
 
-use PDO;
-use PDOStatement;
 use Psr\Log\LoggerInterface;
 
-class Wrapper extends PDO
+class Wrapper extends \PDO
 {
     /**
      * Logger.
@@ -80,7 +78,7 @@ class Wrapper extends PDO
     public function executeQuery(string $query): bool
     {
         $this->logger->debug('execute sql query ['.$query.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $result = $this->exec($query);
@@ -89,8 +87,8 @@ class Wrapper extends PDO
             throw new Exception\InvalidQuery('failed to execute sql query with error '.implode(',', $this->errorInfo()).' ('.$this->errorCode().')');
         }
         $this->logger->debug('sql query affected ['.$result.'] rows', [
-                'category' => get_class($this),
-            ]);
+            'category' => static::class,
+        ]);
 
         return true;
     }
@@ -98,16 +96,16 @@ class Wrapper extends PDO
     /**
      * Prepare query.
      */
-    public function prepareValues(string $query, array $values): PDOStatement
+    public function prepareValues(string $query, array $values): \PDOStatement
     {
         $this->logger->debug('prepare and execute pdo query ['.$query.'] with values [{values}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'values' => $values,
         ]);
 
         $stmt = $this->prepare($query);
 
-        if (!($stmt instanceof PDOStatement)) {
+        if (!$stmt instanceof \PDOStatement) {
             throw new Exception\InvalidQuery('failed to prepare pdo query with error '.implode(',', $this->errorInfo()).' ('.$this->errorCode().')');
         }
 

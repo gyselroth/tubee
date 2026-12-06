@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Storage\Balloon;
 
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 class ApiClient
@@ -91,7 +90,7 @@ class ApiClient
 
                     break;
                 default:
-                    throw new InvalidArgumentException('unknown option '.$option.' given');
+                    throw new \InvalidArgumentException('unknown option '.$option.' given');
             }
         }
 
@@ -118,7 +117,7 @@ class ApiClient
         $url = $this->uri.$url.'?'.urlencode($params);
 
         $this->logger->info('open socket for ['.$url.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return fopen($url, 'r', false, $context);
@@ -148,7 +147,7 @@ class ApiClient
         }
 
         $this->logger->info('execute curl request ['.$url.']', [
-            'category' => get_class($this),
+            'category' => static::class,
             'params' => $params,
         ]);
 
@@ -170,7 +169,7 @@ class ApiClient
         if (substr((string) $http_code, 0, 1) !== '2') {
             if ($result !== false) {
                 $this->logger->error('failed process balloon request ['.$result.']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
             }
 

@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee;
 
-use InvalidArgumentException;
+use Laminas\Filter\FilterChain;
 use MongoDB\BSON\Binary;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -19,8 +19,6 @@ use Tubee\AttributeMap\Diff;
 use Tubee\AttributeMap\Exception;
 use Tubee\AttributeMap\Transform;
 use Tubee\V8\Engine as V8Engine;
-use V8Js;
-use Laminas\Filter\FilterChain;
 
 class AttributeMap implements AttributeMapInterface
 {
@@ -84,7 +82,7 @@ class AttributeMap implements AttributeMapInterface
 
             if (isset($value['ensure'])) {
                 if ($value['ensure'] === AttributeMapInterface::ENSURE_MERGE && isset($value['type']) && $value['type'] !== AttributeMapInterface::TYPE_ARRAY) {
-                    throw new InvalidArgumentException('attribute '.$attr.' ensure is set to merge but type is not an array');
+                    throw new \InvalidArgumentException('attribute '.$attr.' ensure is set to merge but type is not an array');
                 }
 
                 if ($value['ensure'] === AttributeMapInterface::ENSURE_ABSENT) {
@@ -102,7 +100,7 @@ class AttributeMap implements AttributeMapInterface
                 $result[$attr] = $mapped;
 
                 $this->logger->debug('mapped attribute ['.$attr.'] to [<'.gettype($result[$attr]).'> {value}]', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'value' => ($result[$attr] instanceof Binary) ? '<bin '.mb_strlen($result[$attr]->getData()).'>' : $result[$attr],
                 ]);
             }
@@ -165,7 +163,7 @@ class AttributeMap implements AttributeMapInterface
         if ($attrv === null || is_string($attrv) && strlen($attrv) === 0 || is_array($attrv) && count($attrv) === 0) {
             if (isset($value['required']) && $value['required'] === false || !isset($value['required'])) {
                 $this->logger->debug('found attribute ['.$attr.'] but source attribute is empty, remove attribute from mapping', [
-                     'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 return null;
@@ -237,40 +235,40 @@ class AttributeMap implements AttributeMapInterface
                     }
                 } catch (\Exception $e) {
                     $this->logger->warning('failed to resolve value of map attribute ['.$attr.'] from ['.$value['value'].']', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                         'exception' => $e,
                     ]);
                 }
 
-            break;
+                break;
             case AttributeMapInterface::KIND_STATIC:
                 $result = $value['value'];
 
-            break;
+                break;
             case AttributeMapInterface::KIND_SCRIPT:
                 try {
                     if (isset($value['value'])) {
                         $this->logger->debug('attribute ['.$attr.'] is scripted [{script}]', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                             'script' => $value['value'],
                         ]);
 
-                        $this->v8->executeString($value['value'], '', V8Js::FLAG_FORCE_ARRAY);
+                        $this->v8->executeString($value['value'], '', \V8Js::FLAG_FORCE_ARRAY);
                         $result = $this->v8->getLastResult();
 
                         $this->logger->debug('script result of ['.$attr.'] core.result() is [{value}]', [
-                            'category' => get_class($this),
+                            'category' => static::class,
                             'value' => $value,
                         ]);
                     }
                 } catch (\Exception $e) {
                     $this->logger->warning('failed to execute script ['.$value['value'].'] of attribute ['.$attr.']', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                         'exception' => $e,
                     ]);
                 }
 
-            break;
+                break;
         }
 
         return $result;
@@ -286,7 +284,7 @@ class AttributeMap implements AttributeMapInterface
         }
 
         $this->logger->debug('resolved value for attribute ['.$attribute.'] is an array but is not declared as an array, use first array element instead', [
-             'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return current($value);

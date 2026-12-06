@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use InvalidArgumentException;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Endpoint\Pdo\QueryTransformer;
 use Tubee\EndpointObject\EndpointObjectInterface;
@@ -45,7 +44,7 @@ abstract class AbstractSqlDatabase extends AbstractEndpoint
     public function setup(bool $simulate = false): EndpointInterface
     {
         $this->socket->initialize();
-        //$result = $this->socket->select('SELECT count(*) FROM '.$this->table);
+        // $result = $this->socket->select('SELECT count(*) FROM '.$this->table);
 
         return $this;
     }
@@ -56,7 +55,7 @@ abstract class AbstractSqlDatabase extends AbstractEndpoint
     public function flush(bool $simulate = false): bool
     {
         $this->logger->info('flush table ['.$this->table.'] from endpoint ['.$this->name.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if ($simulate === true) {
@@ -79,13 +78,13 @@ abstract class AbstractSqlDatabase extends AbstractEndpoint
                 case AttributeMapInterface::ACTION_REPLACE:
                     $result[$attribute] = QueryTransformer::filterField($attribute).' = ?';
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_REMOVE:
                     $result[$attribute] = QueryTransformer::filterField($attribute).' = NULL';
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown diff action '.$update['action'].' given');
+                    throw new \InvalidArgumentException('unknown diff action '.$update['action'].' given');
             }
         }
 
@@ -142,11 +141,11 @@ abstract class AbstractSqlDatabase extends AbstractEndpoint
             }
 
             return QueryTransformer::transform([
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ]);
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ]);
         }
 
         return [null, []];

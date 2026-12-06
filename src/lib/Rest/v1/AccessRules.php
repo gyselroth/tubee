@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest\v1;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Identity;
 use Psr\Http\Message\ResponseInterface;
@@ -20,7 +21,6 @@ use Rs\Json\Patch;
 use Tubee\AccessRule\Factory as AccessRuleFactory;
 use Tubee\Acl;
 use Tubee\Rest\Helper;
-use Laminas\Diactoros\Response;
 
 class AccessRules
 {

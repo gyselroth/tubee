@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Tubee\Bootstrap;
 
 use Composer\Autoload\ClassLoader as Composer;
-use ErrorException;
 use Micro\Container\Container;
 use Noodlehaus\Config;
 use Psr\Log\LoggerInterface;
@@ -60,23 +59,23 @@ class ContainerBuilder
                         'category' => self::class,
                     ]);
 
-                break;
+                    break;
                 case E_WARNING:
                 case E_USER_WARNING:
                     $logger->warning($log, [
                         'category' => self::class,
                     ]);
 
-                break;
+                    break;
                 default:
                     $logger->debug($log, [
                         'category' => self::class,
                     ]);
 
-                break;
+                    break;
             }
 
-            throw new ErrorException($message, 0, $severity, $file, $line);
+            throw new \ErrorException($message, 0, $severity, $file, $line);
         });
     }
 }

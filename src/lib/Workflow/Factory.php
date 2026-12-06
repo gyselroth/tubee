@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Workflow;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
 use Psr\Log\LoggerInterface;
@@ -92,7 +91,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(EndpointInterface $endpoint, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(EndpointInterface $endpoint, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($endpoint, $query);
         $that = $this;
@@ -170,7 +169,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(EndpointInterface $endpoint, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(EndpointInterface $endpoint, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($endpoint, $query);
         $that = $this;
@@ -191,16 +190,16 @@ class Factory
             case EndpointInterface::TYPE_SOURCE:
                 $class = ImportWorkflow::class;
 
-            break;
+                break;
             case EndpointInterface::TYPE_DESTINATION:
                 $class = ExportWorkflow::class;
 
-            break;
+                break;
             default:
             case EndpointInterface::TYPE_BROWSE:
                 $class = Workflow::class;
 
-            break;
+                break;
         }
 
         return $this->resource_factory->initResource(new $class($resource['name'], $resource['data']['ensure'], $this->v8, $map, $endpoint, $this->logger, $this->resource_factory, $this->relation_factory, $resource));

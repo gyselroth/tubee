@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest\v1;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Identity;
 use MongoDB\BSON\ObjectIdInterface;
@@ -23,7 +24,6 @@ use Tubee\Collection\Factory as CollectionFactory;
 use Tubee\Log\Factory as LogFactory;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Laminas\Diactoros\Response;
 
 class Collections
 {

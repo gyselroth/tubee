@@ -14,7 +14,6 @@ namespace Tubee\Testsuite\Unit\Resource;
 use Cache\Adapter\Void\VoidCachePool;
 use Garden\Schema\ValidationException;
 use Helmich\MongoMock\MockDatabase;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Tubee\Resource\Factory;
@@ -44,7 +43,7 @@ class FactoryTest extends TestCase
 
     public function testGetInvalidSchema()
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->factory->getSchema('foo');
     }
 

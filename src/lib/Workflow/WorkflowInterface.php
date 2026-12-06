@@ -24,15 +24,15 @@ interface WorkflowInterface extends ResourceInterface
     /**
      * Object ensure states.
      */
-    const ENSURE_EXISTS = 'exists';
-    const ENSURE_LAST = 'last';
-    const ENSURE_DISABLED = 'disabled';
-    const ENSURE_ABSENT = 'absent';
+    public const ENSURE_EXISTS = 'exists';
+    public const ENSURE_LAST = 'last';
+    public const ENSURE_DISABLED = 'disabled';
+    public const ENSURE_ABSENT = 'absent';
 
     /**
      * Valid ensures.
      */
-    const VALID_ENSURES = [
+    public const VALID_ENSURES = [
         self::ENSURE_EXISTS,
         self::ENSURE_LAST,
         self::ENSURE_DISABLED,
@@ -57,17 +57,17 @@ interface WorkflowInterface extends ResourceInterface
     /**
      * Cleanup.
      */
-    //public function cleanup(DataObjectInterface $object, UTCDateTimeInterface $ts, bool $simulate = false): bool;
+    // public function cleanup(DataObjectInterface $object, UTCDateTimeInterface $ts, bool $simulate = false): bool;
 
     /**
      * Import from endpoint.
      */
-    //public function import(CollectionInterface $collection, EndpointObjectInterface $object, UTCDateTimeInterface $ts, bool $simulate = false): bool;
+    // public function import(CollectionInterface $collection, EndpointObjectInterface $object, UTCDateTimeInterface $ts, bool $simulate = false): bool;
 
     /**
      * Write to endpoint.
      *
      * @param iterable $object
      */
-    //public function export(DataObjectInterface $object, UTCDateTimeInterface $ts, bool $simulate = false): bool;
+    // public function export(DataObjectInterface $object, UTCDateTimeInterface $ts, bool $simulate = false): bool;
 }

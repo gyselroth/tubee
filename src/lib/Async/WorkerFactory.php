@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Tubee\Async;
 
 use Composer\Autoload\ClassLoader as Composer;
-use ErrorException;
 use MongoDB\BSON\ObjectId;
 use MongoDB\Database;
 use Psr\Log\LoggerInterface;
@@ -72,27 +71,27 @@ class WorkerFactory implements WorkerFactoryInterface
                 case E_ERROR:
                 case E_USER_ERROR:
                     $logger->error($log, [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
-                break;
+                    break;
                 case E_WARNING:
                 case E_USER_WARNING:
                     $logger->warning($log, [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
-                break;
+                    break;
                 default:
                     $logger->debug($log, [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
-                break;
+                    break;
             }
 
             if (error_reporting() !== 0) {
-                throw new ErrorException($message, 0, $severity, $file, $line);
+                throw new \ErrorException($message, 0, $severity, $file, $line);
             }
         });
 

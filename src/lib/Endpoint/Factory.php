@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
@@ -91,7 +90,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(CollectionInterface $collection, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(CollectionInterface $collection, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($collection, $query);
         $that = $this;
@@ -207,7 +206,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(CollectionInterface $collection, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(CollectionInterface $collection, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($collection, $query);
         $that = $this;
@@ -256,14 +255,14 @@ class Factory
         $keys = array_fill_keys($fields, 1);
 
         $this->logger->debug('verify if mongodb index exists for import attributes [{import}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'import' => $keys,
         ]);
 
         foreach ($list as $index) {
             if ($index['key'] === $keys) {
                 $this->logger->debug('found existing mongodb index ['.$index['name'].']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'fields' => $keys,
                 ]);
 
@@ -272,7 +271,7 @@ class Factory
         }
 
         $this->logger->info('create new mongodb index', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return $this->db->{$collection->getCollection()}->createIndex($keys);

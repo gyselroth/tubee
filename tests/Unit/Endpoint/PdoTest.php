@@ -24,7 +24,7 @@ class PdoTest extends TestCase
     public function testSetupDefaultSettings()
     {
         $wrapper = $this->createMock(PdoWrapper::class);
-        //$client->expects($this->exactly(1))->method('connect');
+        // $client->expects($this->exactly(1))->method('connect');
         $pdo = new Pdo('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $wrapper, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $pdo->setup();
     }
@@ -32,7 +32,7 @@ class PdoTest extends TestCase
     public function testShutdown()
     {
         $wrapper = $this->createMock(PdoWrapper::class);
-        //$client->expects($this->exactly(1))->method('connect');
+        // $client->expects($this->exactly(1))->method('connect');
         $pdo = new Pdo('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $wrapper, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $pdo->shutdown();
     }

@@ -12,12 +12,12 @@ declare(strict_types=1);
 namespace Tubee\Rest\Middlewares;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Laminas\Diactoros\Response;
 
 class CorsHandler implements MiddlewareInterface
 {
@@ -34,9 +34,9 @@ class CorsHandler implements MiddlewareInterface
 
         $requestMethod = $request->getMethod();
 
-        if ($requestMethod === 'OPTIONS' &&
-            isset($requestHeaders['access-control-request-method'], $requestHeaders['access-control-request-headers'])
-            ) {
+        if ($requestMethod === 'OPTIONS'
+            && isset($requestHeaders['access-control-request-method'], $requestHeaders['access-control-request-headers'])
+        ) {
             return new UnformattedResponse(
                 (new Response())->withStatus(StatusCodeInterface::STATUS_NO_CONTENT)
                     ->withHeader('Access-Control-Allow-Origin', '*')

@@ -11,15 +11,14 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit\Endpoint;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
 use Tubee\Endpoint\EndpointInterface;
-use Tubee\Endpoint\Exception\AttributeNotResolvable as AttributeNotResolvable;
+use Tubee\Endpoint\Exception\AttributeNotResolvable;
 use Tubee\Endpoint\SqlSrvUsers;
-use Tubee\Endpoint\SqlSrvUsers\Exception\InvalidQuery as InvalidQuery;
+use Tubee\Endpoint\SqlSrvUsers\Exception\InvalidQuery;
 use Tubee\Endpoint\SqlSrvUsers\Exception\NoUsername;
 use Tubee\Endpoint\SqlSrvUsers\Wrapper;
 use Tubee\Endpoint\SqlSrvUsers\Wrapper as SqlSrvWrapper;
@@ -596,7 +595,7 @@ class SqlSrvUsersTest extends TestCase
             'loginName' => 'foobar',
         ];
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn([]);
 
@@ -744,7 +743,7 @@ class SqlSrvUsersTest extends TestCase
             'loginName' => 'foobar',
         ];
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
 
@@ -998,7 +997,7 @@ class SqlSrvUsersTest extends TestCase
             'sqlName' => 'foobar',
         ];
 
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn([]);
 

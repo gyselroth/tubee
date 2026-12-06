@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\User;
 
-use Generator;
-use InvalidArgumentException;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
 use Tubee\Resource\Factory as ResourceFactory;
@@ -73,13 +71,13 @@ class Factory
                 case 'password_policy':
                     $this->{$name} = (string) $value;
 
-                break;
+                    break;
                 case 'password_hash':
                     $this->{$name} = (int) $value;
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('invalid option '.$name.' given');
+                    throw new \InvalidArgumentException('invalid option '.$name.' given');
             }
         }
 
@@ -97,7 +95,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $that = $this;
 
@@ -174,7 +172,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $that = $this;
 

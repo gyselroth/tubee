@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Secret;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
 use ParagonIE\Halite\KeyFactory;
@@ -90,7 +89,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
@@ -126,7 +125,7 @@ class Factory
     {
         if (isset($resource['secrets'])) {
             $this->logger->info('found secrets to resolve for resource ['.$resource['name'].']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             foreach ($resource['secrets'] as $secret) {
@@ -200,7 +199,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;

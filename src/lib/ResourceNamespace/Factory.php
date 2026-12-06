@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\ResourceNamespace;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
 use Tubee\Collection\Factory as CollectionFactory;
@@ -67,7 +66,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $that = $this;
 
@@ -134,7 +133,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $that = $this;
 

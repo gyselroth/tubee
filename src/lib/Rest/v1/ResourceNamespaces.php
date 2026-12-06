@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tubee\Rest\v1;
 
 use Fig\Http\Message\StatusCodeInterface;
+use Laminas\Diactoros\Response;
 use Lcobucci\ContentNegotiation\UnformattedResponse;
 use Micro\Auth\Identity;
 use Psr\Http\Message\ResponseInterface;
@@ -20,7 +21,6 @@ use Rs\Json\Patch;
 use Tubee\Acl;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Laminas\Diactoros\Response;
 
 class ResourceNamespaces
 {
@@ -93,7 +93,7 @@ class ResourceNamespaces
      */
     public function patch(ServerRequestInterface $request, Identity $identity, string $namespace): ResponseInterface
     {
-        //there is nothing to patch for a resource namespace
+        // there is nothing to patch for a resource namespace
         $body = $request->getParsedBody();
         $query = $request->getQueryParams();
         $namespace = $this->namespace_factory->getOne($namespace);

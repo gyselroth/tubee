@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Tubee\Collection\CollectionInterface;
@@ -166,7 +165,7 @@ class DataObject extends AbstractResource implements DataObjectInterface
     /**
      * Get relatives.
      */
-    public function getRelations(): Generator
+    public function getRelations(): \Generator
     {
         return $this->relation_factory->getAllFromObject($this);
     }
@@ -174,7 +173,7 @@ class DataObject extends AbstractResource implements DataObjectInterface
     /**
      * Get relative.
      */
-    public function getRelation(string $name): Generator
+    public function getRelation(string $name): \Generator
     {
         return $this->relation_factory->getOneFromObject($this, $name);
     }

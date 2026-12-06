@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Rest;
 
-use Generator;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\UriInterface;
 use Tubee\Resource\ResourceInterface;
@@ -41,7 +40,7 @@ class Pager
             }
         }
 
-        if ($data instanceof Generator) {
+        if ($data instanceof \Generator) {
             $total = $data->getReturn();
         } else {
             $total = null;

@@ -11,10 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use DOMDocument;
-use DOMNode;
-use Generator;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -86,11 +82,11 @@ class Xml extends AbstractFile
         }
 
         foreach ($streams as $path => $stream) {
-            $dom = new DOMDocument('1.0', 'UTF-8');
+            $dom = new \DOMDocument('1.0', 'UTF-8');
             $dom->formatOutput = $this->pretty;
             $dom->preserveWhiteSpace = $this->preserve_whitespace;
 
-            //read stream into memory since xml operates in-memory
+            // read stream into memory since xml operates in-memory
             $content = stream_get_contents($stream);
 
             if ($this->type === EndpointInterface::TYPE_DESTINATION && empty($content)) {
@@ -98,7 +94,7 @@ class Xml extends AbstractFile
                 $xml_root = $dom->appendChild($xml_root);
             } else {
                 $this->logger->debug('decode xml stream from ['.$path.']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 if ($dom->loadXML($content) === false) {
@@ -111,7 +107,7 @@ class Xml extends AbstractFile
                     $level = $this->type === EndpointInterface::TYPE_SOURCE ? 'warning' : 'debug';
 
                     $this->logger->$level('empty xml file ['.$path.'] given', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
                 }
             }
@@ -146,7 +142,7 @@ class Xml extends AbstractFile
 
                     break;
                 default:
-                    throw new InvalidArgumentException('unknown xml option '.$option.' given');
+                    throw new \InvalidArgumentException('unknown xml option '.$option.' given');
             }
         }
 
@@ -191,11 +187,11 @@ class Xml extends AbstractFile
             }
 
             return '//*['.QueryTransformer::transform([
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ]).']';
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ]).']';
         }
 
         return '//'.$this->node_name;
@@ -204,7 +200,7 @@ class Xml extends AbstractFile
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $filter = $this->transformQuery($query);
         $i = 0;
@@ -212,7 +208,7 @@ class Xml extends AbstractFile
 
         foreach ($this->files as $xml) {
             $this->logger->debug('find xml nodes with xpath ['.$filter.'] in ['.$xml['path'].']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $xpath = new \DOMXPath($xml['dom']);
@@ -223,7 +219,7 @@ class Xml extends AbstractFile
 
                 if (!is_array($result)) {
                     $this->logger->error('xml needs to yield objects ['.$xml['path'].'], make sure a propper endpoint filter has been set', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     continue;
@@ -298,17 +294,17 @@ class Xml extends AbstractFile
 
                     $node->replaceChild($new, $child);
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_REMOVE:
                     $node->removeChild($child);
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_ADD:
                     $node->appendChild($xml['dom']->createElement($attribute, $update['value']));
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown action '.$update['action'].' given');
+                    throw new \InvalidArgumentException('unknown action '.$update['action'].' given');
             }
         }
 
@@ -340,7 +336,7 @@ class Xml extends AbstractFile
 
         foreach ($this->files as $xml) {
             $this->logger->debug('find xml node with xpath ['.$filter.'] in ['.$xml['path'].']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $xpath = new \DOMXPath($xml['dom']);
@@ -364,7 +360,7 @@ class Xml extends AbstractFile
     /**
      * Get child node by name.
      */
-    protected function getChildNode(DOMNode $node, string $name)
+    protected function getChildNode(\DOMNode $node, string $name)
     {
         foreach ($node->childNodes as $child) {
             if ($child->nodeName === $name) {

@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -66,7 +65,7 @@ class Mysql extends AbstractSqlDatabase
             return (int) $result->get_result()->fetch_assoc()['count'];
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to count number of objects from endpoint', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -77,7 +76,7 @@ class Mysql extends AbstractSqlDatabase
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         list($filter, $values) = $this->transformQuery($query);
         $this->logGetAll($filter);
@@ -92,7 +91,7 @@ class Mysql extends AbstractSqlDatabase
             $result = $this->socket->prepareValues($sql, $values);
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to fetch resources from endpoint', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 

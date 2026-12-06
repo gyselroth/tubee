@@ -52,7 +52,7 @@ class QueryTransformer
 
                     $result .= implode(' AND ', $subs);
 
-                break;
+                    break;
                 case '$or':
                     $subs = [];
                     foreach ($value as $sub) {
@@ -63,7 +63,7 @@ class QueryTransformer
 
                     $result .= implode(' OR ', $subs);
 
-                break;
+                    break;
                 default:
                     $parts = [];
                     if (is_array($value)) {
@@ -86,27 +86,27 @@ class QueryTransformer
                                         $parts[] = '('.$key.'!=?)';
                                     }
 
-                                break;
+                                    break;
                                 case '$gt':
                                     $values[] = $a;
                                     $parts[] = '('.$key.'>?)';
 
-                                break;
+                                    break;
                                 case '$lt':
                                     $values[] = $a;
                                     $parts[] = '('.$key.'<?)';
 
-                                break;
+                                    break;
                                 case '$lte':
                                     $values[] = $a;
                                     $parts[] = '('.$key.'<=?)';
 
-                                break;
+                                    break;
                                 case '$gte':
                                     $values[] = $a;
                                     $parts[] = '('.$key.'>=?)';
 
-                                break;
+                                    break;
                             }
                         }
 
@@ -120,7 +120,7 @@ class QueryTransformer
                         }
                     }
 
-                break;
+                    break;
             }
         }
 

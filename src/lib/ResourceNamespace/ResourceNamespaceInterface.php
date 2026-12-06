@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\ResourceNamespace;
 
-use Generator;
 use Tubee\Collection\CollectionInterface;
 use Tubee\Collection\Factory as CollectionFactory;
 use Tubee\Resource\ResourceInterface;
@@ -41,7 +40,7 @@ interface ResourceNamespaceInterface extends ResourceInterface
     /**
      * Get related collections.
      */
-    public function getCollections(array $collections = [], ?int $offset = null, ?int $limit = null): Generator;
+    public function getCollections(array $collections = [], ?int $offset = null, ?int $limit = null): \Generator;
 
     /**
      * Switch namespace.

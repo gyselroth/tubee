@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\DataObject;
 
-use Generator;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
@@ -84,7 +83,7 @@ class Factory
     /**
      * Get object history.
      */
-    public function getObjectHistory(CollectionInterface $collection, ObjectIdInterface $id, ?array $filter = null, ?int $offset = null, ?int $limit = null): Generator
+    public function getObjectHistory(CollectionInterface $collection, ObjectIdInterface $id, ?array $filter = null, ?int $offset = null, ?int $limit = null): \Generator
     {
         $pipeline = [
             ['$match' => ['_id' => $id]],
@@ -123,7 +122,7 @@ class Factory
     public function getOne(CollectionInterface $collection, array $filter, bool $include_dataset = true, int $version = 0): DataObjectInterface
     {
         $this->logger->debug('find one object with query [{query}] from ['.$collection->getCollection().']', [
-            'category' => get_class($this),
+            'category' => static::class,
             'query' => json_encode($filter),
         ]);
 
@@ -146,7 +145,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(CollectionInterface $collection, ?array $query = null, bool $include_dataset = true, ?int $offset = 0, ?int $limit = 0, ?array $sort = null): Generator
+    public function getAll(CollectionInterface $collection, ?array $query = null, bool $include_dataset = true, ?int $offset = 0, ?int $limit = 0, ?array $sort = null): \Generator
     {
         $that = $this;
 
@@ -209,7 +208,7 @@ class Factory
                 $endpoint = array_replace_recursive($existing[$name], $endpoint);
             }
 
-            //v1.0.0-beta56 fix, endpoints has been set to [] instead null
+            // v1.0.0-beta56 fix, endpoints has been set to [] instead null
             $source = $object->toArray()['endpoints'] ?? null;
             if ($source === [] || $source === null) {
                 $data['endpoints'] = [
@@ -221,7 +220,7 @@ class Factory
         }
 
         $this->logger->debug('update data object ['.$object->getId().'] in collection ['.$collection->getIdentifier().'] including endpoint data', [
-            'class' => get_class($this),
+            'class' => static::class,
             'endpoints' => $endpoint,
         ]);
 
@@ -244,7 +243,7 @@ class Factory
     public function deleteAll(CollectionInterface $collection, bool $simulate = false): bool
     {
         $this->logger->info('flush collection ['.$collection->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if ($simulate === false) {
@@ -257,7 +256,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(CollectionInterface $collection, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(CollectionInterface $collection, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $that = $this;
 

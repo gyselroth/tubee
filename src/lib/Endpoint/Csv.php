@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use Helmich\MongoMock\MockCollection;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -81,13 +79,13 @@ class Csv extends AbstractFile
         foreach ($streams as $path => $stream) {
             if ($data = fgetcsv($stream, 0, $this->delimiter, $this->enclosure, $this->escape)) {
                 $this->logger->debug('use first line in csv as header [{line}]', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'line' => $data,
                 ]);
             } else {
                 $level = ($this->type === EndpointInterface::TYPE_SOURCE ? 'warning' : 'debug');
                 $this->logger->$level('empty csv file ['.$path.']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
             }
 
@@ -116,9 +114,9 @@ class Csv extends AbstractFile
                 case 'escape':
                     $this->{$option} = (string) $value;
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown option '.$option.' given');
+                    throw new \InvalidArgumentException('unknown option '.$option.' given');
             }
         }
 
@@ -161,7 +159,7 @@ class Csv extends AbstractFile
      */
     public function exists(array $object): bool
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support exists(), use Endpoint\CsvInMemory instead or flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support exists(), use Endpoint\CsvInMemory instead or flush=true');
     }
 
     /**
@@ -178,11 +176,11 @@ class Csv extends AbstractFile
             }
 
             return [
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ];
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ];
         }
 
         return null;
@@ -191,7 +189,7 @@ class Csv extends AbstractFile
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $i = 0;
         $filter = $this->transformQuery($query);
@@ -201,7 +199,7 @@ class Csv extends AbstractFile
             while (($line = fgetcsv($csv['resource'], 0, $this->delimiter, $this->enclosure, $this->escape)) !== false) {
                 $data = array_combine($csv['header'], $line);
                 $this->logger->debug('parse csv line [{line}]', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'line' => $data,
                 ]);
 
@@ -248,7 +246,7 @@ class Csv extends AbstractFile
      */
     public function getDiff(AttributeMapInterface $map, array $diff): array
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support getDiff(), use Endpoint\CsvInMemory instead or flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support getDiff(), use Endpoint\CsvInMemory instead or flush=true');
     }
 
     /**
@@ -256,7 +254,7 @@ class Csv extends AbstractFile
      */
     public function change(AttributeMapInterface $map, array $diff, array $object, EndpointObjectInterface $endpoint_object, bool $simulate = false): ?string
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support change(), use Endpoint\CsvInMemory instead or flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support change(), use Endpoint\CsvInMemory instead or flush=true');
     }
 
     /**
@@ -264,6 +262,6 @@ class Csv extends AbstractFile
      */
     public function delete(AttributeMapInterface $map, array $object, EndpointObjectInterface $endpoint_object, bool $simulate = false): bool
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support delete(), use Endpoint\CsvInMemory instead or flush=true');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support delete(), use Endpoint\CsvInMemory instead or flush=true');
     }
 }
