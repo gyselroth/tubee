@@ -21,7 +21,7 @@ use Tubee\Acl;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
 use Tubee\Workflow\Factory as WorkflowFactory;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Workflows
 {

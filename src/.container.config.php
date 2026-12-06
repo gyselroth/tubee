@@ -12,8 +12,8 @@ use Psr\Log\LoggerInterface;
 use Monolog\Logger;
 use Monolog\Processor;
 use Tubee\Console;
-use Zend\Mail\Transport\TransportInterface;
-use Zend\Mail\Transport\Smtp;
+use Laminas\Mail\Transport\TransportInterface;
+use Laminas\Mail\Transport\Smtp;
 use mindplay\middleman\Dispatcher;
 use mindplay\middleman\ContainerResolver;
 use Tubee\Rest\Middlewares\ExceptionHandler;
@@ -43,6 +43,8 @@ use Cache\Adapter\Apcu\ApcuCachePool;
 use Dreamscapes\Ldap\Core\Ldap as DreamscapesLdap;
 use Tubee\Log\MongoDBFormatter as MongoDBFormatter;
 use TaskScheduler\JobInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Laminas\Diactoros\StreamFactory;
 
 return [
     JobInterface::class => [
@@ -89,6 +91,11 @@ return [
                     ],
                     'formatters' => [
                        'application/json' => '{'.Json::class.'}',
+                    ],
+                ],
+                'services' => [
+                    StreamFactoryInterface::class => [
+                        'use' => StreamFactory::class,
                     ],
                 ],
             ]

@@ -20,7 +20,7 @@ use Rs\Json\Patch;
 use Tubee\Acl;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class ResourceNamespaces
 {

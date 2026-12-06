@@ -6,7 +6,7 @@ ENV TUBEE_ENCRYPTION_KEY=314004007129e4d0bfbc36d0242d33ffadc798a8a55a307ce245392
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        $PHPIZE_DEPS \
-       ca-certificates curl git gnupg \
+       nginx ca-certificates curl git gnupg \
        libldap2-dev libxml2-dev libcurl4-openssl-dev libssl-dev \
        libzip-dev libicu-dev libsmbclient-dev libmagickwand-dev \
        unixodbc-dev smbclient locales \

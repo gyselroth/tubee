@@ -21,7 +21,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use Tubee\Rest\Exception\ExceptionInterface;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class ExceptionHandler implements MiddlewareInterface
 {

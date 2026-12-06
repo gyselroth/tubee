@@ -21,7 +21,7 @@ use Tubee\Acl;
 use Tubee\Rest\Helper;
 use Tubee\User;
 use Tubee\User\Factory as UserFactory;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Users
 {

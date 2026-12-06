@@ -23,7 +23,7 @@ use Tubee\Endpoint\Factory as EndpointFactory;
 use Tubee\Log\Factory as LogFactory;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Endpoints
 {

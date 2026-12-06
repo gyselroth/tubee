@@ -22,7 +22,7 @@ use Tubee\Log\Factory as LogFactory;
 use Tubee\Process\Factory as ProcessFactory;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Processes
 {

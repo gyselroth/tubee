@@ -26,7 +26,7 @@ use Tubee\Helper;
 use Tubee\Log\MongoDBFormatter;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
-use Zend\Mail\Message;
+use Laminas\Mail\Message;
 
 class Sync extends AbstractJob
 {

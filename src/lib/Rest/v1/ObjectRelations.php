@@ -21,7 +21,7 @@ use Tubee\Acl;
 use Tubee\DataObjectRelation\Factory as DataObjectRelationFactory;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class ObjectRelations
 {

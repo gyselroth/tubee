@@ -70,7 +70,11 @@ class RequestHandler implements MiddlewareInterface
         if ($requestHandler instanceof RequestHandlerInterface) {
             return $requestHandler->handle($request);
         }
-        if (is_callable($requestHandler) && is_array($requestHandler)) {
+        if (is_array($requestHandler)
+            && count($requestHandler) === 2
+            && is_string($requestHandler[0])
+            && method_exists($requestHandler[0], $requestHandler[1])
+        ) {
             $requestHandler[0] = $this->container->get($requestHandler[0]);
             $args = $this->getArguments($requestHandler, $request);
 
@@ -108,14 +112,19 @@ class RequestHandler implements MiddlewareInterface
                     $param_value = null;
                 }
 
-                if ($param->getClass() !== null && $param->getClass()->getName() === ServerRequestInterface::class) {
+                $reflType = $param->getType();
+                $className = ($reflType instanceof \ReflectionNamedType && !$reflType->isBuiltin())
+                    ? $reflType->getName()
+                    : null;
+
+                if ($className === ServerRequestInterface::class) {
                     $return[$param->name] = $request;
 
                     continue;
                 }
 
-                if (null !== $param->getClass() && null === $param_value && null !== $this->container) {
-                    $return[$param->name] = $this->container->get($type);
+                if (null !== $className && null === $param_value && null !== $this->container) {
+                    $return[$param->name] = $this->container->get($className);
 
                     continue;
                 }

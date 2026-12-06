@@ -25,7 +25,7 @@ use Tubee\Log\Factory as LogFactory;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
 use Tubee\Rest\Pager;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Objects
 {

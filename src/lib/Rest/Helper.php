@@ -19,7 +19,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use StreamIterator\StreamIterator;
 use Tubee\Acl;
 use Tubee\Resource\ResourceInterface;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Helper
 {

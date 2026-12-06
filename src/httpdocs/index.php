@@ -43,5 +43,5 @@ $dic->get(Tubee\Rest\Routes::class);
 $dispatcher = $dic->get(\mindplay\middleman\Dispatcher::class);
 $response = $dispatcher->dispatch($request);
 
-$emitter = new \Zend\Diactoros\Response\SapiEmitter();
+$emitter = new Laminas\HttpHandlerRunner\Emitter\SapiEmitter();
 $emitter->emit($response);

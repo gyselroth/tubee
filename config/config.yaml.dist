@@ -19,13 +19,13 @@ TaskScheduler\Queue:
       pm: dynamic
       max_children: 4
       min_children: 2
-Zend\Mail\Transport\SmtpOptions:
+Laminas\Mail\Transport\SmtpOptions:
   arguments:
     options:
       host: '{ENV(TUBEE_SMTP_HOST,127.0.0.1)}'
       port: 25
-Zend\Mail\Transport\TransportInterface:
-  use: "Zend\\Mail\\Transport\\Smtp"
+Laminas\Mail\Transport\TransportInterface:
+  use: "Laminas\\Mail\\Transport\\Smtp"
 ParagonIE\Halite\Symmetric\EncryptionKey:
   services:
     ParagonIE\HiddenString\HiddenString:

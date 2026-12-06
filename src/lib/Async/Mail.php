@@ -14,8 +14,8 @@ namespace Tubee\Async;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use TaskScheduler\AbstractJob;
-use Zend\Mail\Message;
-use Zend\Mail\Transport\TransportInterface;
+use Laminas\Mail\Message;
+use Laminas\Mail\Transport\TransportInterface;
 
 class Mail extends AbstractJob
 {

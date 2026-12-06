@@ -77,7 +77,7 @@
         "gyselroth/stream-iterator": "^1.0.2",
         "guzzlehttp/guzzle": "^7.9",
         "paragonie/halite": "^4",
-        "vanilla/garden-schema": "^2.2",
+        "vanilla/garden-schema": "^5.4",
         "cache/void-adapter": "^1.0",
         "cache/apcu-adapter": "^1.0",
         "psr/simple-cache": "^1.0",

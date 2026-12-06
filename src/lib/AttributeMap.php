@@ -20,7 +20,7 @@ use Tubee\AttributeMap\Exception;
 use Tubee\AttributeMap\Transform;
 use Tubee\V8\Engine as V8Engine;
 use V8Js;
-use Zend\Filter\FilterChain;
+use Laminas\Filter\FilterChain;
 
 class AttributeMap implements AttributeMapInterface
 {

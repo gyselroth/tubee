@@ -20,7 +20,7 @@ use Rs\Json\Patch;
 use Tubee\AccessRule\Factory as AccessRuleFactory;
 use Tubee\Acl;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class AccessRules
 {

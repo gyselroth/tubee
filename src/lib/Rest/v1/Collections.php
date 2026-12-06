@@ -23,7 +23,7 @@ use Tubee\Collection\Factory as CollectionFactory;
 use Tubee\Log\Factory as LogFactory;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Collections
 {

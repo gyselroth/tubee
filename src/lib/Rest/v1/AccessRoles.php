@@ -21,7 +21,7 @@ use Rs\Json\Patch;
 use Tubee\AccessRole\Factory as AccessRoleFactory;
 use Tubee\Acl;
 use Tubee\Rest\Helper;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class AccessRoles
 {

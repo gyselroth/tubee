@@ -22,7 +22,7 @@ use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\Rest\Helper;
 use Tubee\Secret;
 use Tubee\Secret\Factory as SecretFactory;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class Secrets
 {

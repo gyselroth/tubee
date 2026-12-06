@@ -11,14 +11,13 @@ declare(strict_types=1);
 
 namespace Tubee\Rest\Middlewares;
 
-use function MongoDB\BSON\fromJSON;
-use function MongoDB\BSON\toPHP;
+use MongoDB\BSON\Document;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Tubee\Rest\Exception;
-use Zend\Diactoros\Response;
+use Laminas\Diactoros\Response;
 
 class QueryDecoder implements MiddlewareInterface
 {
@@ -44,7 +43,7 @@ class QueryDecoder implements MiddlewareInterface
         }
 
         if (!empty($query['query'])) {
-            $query['query'] = toPHP(fromJSON($query['query']), [
+            $query['query'] = Document::fromJSON($query['query'])->toPHP([
                 'root' => 'array',
                 'document' => 'array',
                 'array' => 'array',

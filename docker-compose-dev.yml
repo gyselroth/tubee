@@ -1,7 +1,7 @@
 services:
-#  mongodb4:
-#    image: mongo:4.4.4
-#    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "rs0" ]
+  mongodb4:
+    image: mongo:4.4.4
+    entrypoint: [ "/usr/bin/mongod", "--bind_ip_all", "--replSet", "rs0" ]
 #  openldap-endpoint:
 #    image: osixia/openldap:latest
 #    environment:
@@ -78,15 +78,16 @@ services:
 #    links:
 #      - balloon
   tubee-dev:
-    image: tubee-8.3-fpm
+    image: gyselroth/tubee:latest-dev
+    platform: linux/amd64
     ports:
       - "8095:80"
       - "8090:443"
-    entrypoint: sh -c "make -C /srv/www/tubee deps; php /srv/www/tubee/src/cgi-bin/cli.php upgrade -i; service nginx start && php-fpm"
+    entrypoint: sh -c "make -C /srv/www/tubee deps; php /srv/www/tubee/src/cgi-bin/cli.php upgrade -i; nginx && php-fpm"
     volumes:
       - .:/srv/www/tubee
-#    links:
-#      - mongodb4
+    links:
+      - mongodb4
 #      - openldap-endpoint
 #      - balloon-endpoint
 #      - ucs-endpoint
