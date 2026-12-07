@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
+use Generator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Log\LoggerInterface;
