@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Helmich\MongoMock\MockCollection;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -111,7 +110,7 @@ class Json extends AbstractFile
 
         if (!empty($query)) {
             if ($this->filter_all === null) {
-                $result = json_decode($query, true);
+                $result = $query;
             } else {
                 $result = array_merge($result, $query);
             }
@@ -131,10 +130,7 @@ class Json extends AbstractFile
 
         foreach ($this->files as $resource_key => $json) {
             foreach ($json['content'] as $object) {
-                $collection = new MockCollection();
-                $collection->documents[] = $object;
-
-                if ($collection->count($filter)) {
+                if (QueryMatcher::matches((array) $object, $filter)) {
                     yield $this->build($object);
                     ++$i;
                 }

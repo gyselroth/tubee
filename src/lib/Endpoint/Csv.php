@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Helmich\MongoMock\MockCollection;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -203,10 +202,7 @@ class Csv extends AbstractFile
                     'line' => $data,
                 ]);
 
-                $collection = new MockCollection();
-                $collection->documents[] = $data;
-
-                if ($collection->count($filter)) {
+                if (QueryMatcher::matches($data, $filter)) {
                     yield $this->build($data);
                     ++$i;
                 }

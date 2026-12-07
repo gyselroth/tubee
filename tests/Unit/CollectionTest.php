@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit;
 
-use Helmich\MongoMock\MockDatabase;
 use MongoDB\BSON\ObjectId;
 use MongoDB\BSON\ObjectIdInterface;
 use PHPUnit\Framework\TestCase;
@@ -39,14 +38,6 @@ class CollectionTest extends TestCase
         $schema = $this->createMock(SchemaInterface::class);
         $endpoint_factory = $this->createMock(EndpointFactory::class);
         $object_factory = $this->createMock(DataObjectFactory::class);
-
-        $db = new MockDatabase('foobar', [
-            'typeMap' => [
-                'root' => 'array',
-                'document' => 'array',
-                'array' => 'array',
-            ],
-        ]);
 
         $this->datatype = new Collection('foo', $mandator, $endpoint_factory, $object_factory, $schema, $this->createMock(LoggerInterface::class), [
             '_id' => new ObjectId(),

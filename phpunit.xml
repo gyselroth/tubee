@@ -21,10 +21,4 @@
             <file>./src/httpdocs/index.php</file>
         </exclude>
     </source>
-
-    <coverage includeUncoveredFiles="false">
-        <report>
-            <clover outputFile="./build/coverage.xml"/>
-        </report>
-    </coverage>
 </phpunit>

@@ -1,11 +1,14 @@
 #version: 2.1
 #
+#php_image: &php_image
+#  image: gyselroth/tubee:php7.2-fpm-circleci
+#
 #defaults: &defaults
 #  docker:
-#    - image: gyselroth/tubee:php7.2-fpm-circleci
+#    - *php_image
 #
 #workspace_root: &workspace_root
-#  /tmp/tubee
+#                  /tmp/tubee
 #
 #attach_workspace: &attach_workspace
 #  attach_workspace:
@@ -13,7 +16,15 @@
 #
 #jobs:
 #  build:
-#    <<: *defaults
+#    docker:
+#      - *php_image
+#      # MongoDB for the unit tests, reachable at localhost:27017. Change streams and
+#      # transactions need a replica set, tests/Unit/Bootstrap.php initiates it.
+#      - image: mongo:8.0
+#        command: ["--replSet", "rs0", "--bind_ip_all"]
+#    environment:
+#      MONGODB_URI: mongodb://localhost:27017/?directConnection=true
+#      MONGODB_REPLSET_HOST: localhost:27017
 #    working_directory: *workspace_root
 #    steps:
 #      - checkout
@@ -24,7 +35,7 @@
 #      - run:
 #          name: build
 #          command: |
-#            if [ -z "${CIRCLE_TAG}"];
+#            if [ -z "${CIRCLE_TAG}" ];
 #            then
 #              version=$CIRCLE_BUILD_NUM;
 #            else
@@ -35,9 +46,9 @@
 #
 #            make VERSION=$version
 #      - save_cache:
-#         key: composer-v1-{{ checksum "composer.lock" }}
-#         paths:
-#           - vendor
+#          key: composer-v1-{{ checksum "composer.lock" }}
+#          paths:
+#            - vendor
 #      - store_artifacts:
 #          path: /tmp/tubee/dist
 #      - persist_to_workspace:
@@ -48,7 +59,6 @@
 #  deploy:
 #    <<: *defaults
 #    working_directory: *workspace_root
-#
 #    steps:
 #      - checkout
 #      - *attach_workspace
@@ -82,40 +92,40 @@
 #              docker tag gyselroth/tubee:$version gyselroth/tubee:$docker_tag;
 #              docker push gyselroth/tubee:$version
 #              docker push gyselroth/tubee:$docker_tag
-#           fi;
+#            fi;
 #
-# publish-github-release:
-#   docker:
-#     - image: cibuilds/github:0.10
-#   working_directory: *workspace_root
-#   steps:
-#     - *attach_workspace
-#     - run:
-#         name: "Publish Release on GitHub"
-#         command: |
-#           if [ "$CIRCLE_TAG" != "" ];
-#           then
-#             ghr -t $GITHUB_TOKEN -u $CIRCLE_PROJECT_USERNAME -r $CIRCLE_PROJECT_REPONAME -c $CIRCLE_SHA1 $CIRCLE_TAG ./dist/
-#           fi;
+#  publish-github-release:
+#    docker:
+#      - image: cibuilds/github:0.10
+#    working_directory: *workspace_root
+#    steps:
+#      - *attach_workspace
+#      - run:
+#          name: "Publish Release on GitHub"
+#          command: |
+#            if [ "$CIRCLE_TAG" != "" ];
+#            then
+#              ghr -t $GITHUB_TOKEN -u $CIRCLE_PROJECT_USERNAME -r $CIRCLE_PROJECT_REPONAME -c $CIRCLE_SHA1 $CIRCLE_TAG ./dist/
+#            fi;
 #
 #workflows:
 #  version: 2
 #  build-n-deploy:
 #    jobs:
-#     - build:
-#         filters:
-#           tags:
-#             only: /.*/
-#     - deploy:
-#         requires:
-#           - build
-#         filters:
-#           tags:
-#             only: /^v.*/
-#     - publish-github-release:
-#         requires:
-#           - build
-#           - deploy
-#         filters:
-#           tags:
-#             only: /^v.*/
+#      - build:
+#          filters:
+#            tags:
+#              only: /.*/
+#      - deploy:
+#          requires:
+#            - build
+#          filters:
+#            tags:
+#              only: /^v.*/
+#      - publish-github-release:
+#          requires:
+#            - build
+#            - deploy
+#          filters:
+#            tags:
+#              only: /^v.*/

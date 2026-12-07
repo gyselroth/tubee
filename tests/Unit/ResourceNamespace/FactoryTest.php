@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit\ResourceNamespace;
 
-use Helmich\MongoMock\MockDatabase;
 use MongoDB\BSON\ObjectId;
-use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
 use Tubee\Collection\Factory as CollectionFactory;
@@ -21,20 +19,16 @@ use Tubee\Resource\Factory as ResourceFactory;
 use Tubee\ResourceNamespace\Exception;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
+use Tubee\Testsuite\Unit\MongoTestCase;
 
-class FactoryTest extends TestCase
+class FactoryTest extends MongoTestCase
 {
     protected $factory;
 
     public function setUp(): void
     {
-        $db = new MockDatabase('foobar', [
-            'typeMap' => [
-                'root' => 'array',
-                'document' => 'array',
-                'array' => 'array',
-            ],
-        ]);
+        parent::setUp();
+        $db = $this->mongodb;
 
         $resource_factory = new ResourceFactory($this->createMock(LoggerInterface::class), $this->createMock(CacheInterface::class));
         $this->factory = new ResourceNamespaceFactory($db, $this->createMock(CollectionFactory::class), $resource_factory);

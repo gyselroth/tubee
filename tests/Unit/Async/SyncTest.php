@@ -11,18 +11,18 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit;
 
-use Helmich\MongoMock\MockDatabase;
 use MongoDB\BSON\ObjectId;
 use Monolog\Logger;
-use PHPUnit\Framework\TestCase;
+use TaskScheduler\Process;
 use TaskScheduler\Scheduler;
 use Tubee\Async\Sync;
 use Tubee\Collection\CollectionInterface;
 use Tubee\Endpoint\EndpointInterface;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
+use Tubee\Testsuite\Unit\MongoTestCase;
 
-class SyncTest extends TestCase
+class SyncTest extends MongoTestCase
 {
     public function testSimpleSyncBrowseType()
     {
@@ -78,20 +78,17 @@ class SyncTest extends TestCase
             ],
         ];
 
-        $scheduler = $this->createMock(Scheduler::class);
+        $expected = [];
         $data['parent'] = $id;
         $data['collections'] = ['bar'];
         $data['endpoints'] = ['foobar'];
-        $scheduler->expects($this->at(0))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['foo'];
-        $scheduler->expects($this->at(2))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
-        $scheduler->expects($this->exactly(2))->method('addJob');
+        $calls = [];
+        $scheduler = $this->createSchedulerRecordingAddJob($calls);
 
         $sync = new Sync($factory, $this->getDb(), $scheduler, $this->createMock(Logger::class));
         $sync->setId($id);
@@ -101,6 +98,8 @@ class SyncTest extends TestCase
 
         $sync->setData($data);
         $sync->start();
+
+        $this->assertEquals($expected, $calls);
     }
 
     public function testSyncNonParalellCollections()
@@ -161,33 +160,26 @@ class SyncTest extends TestCase
             ],
         ];
 
-        $scheduler = $this->createMock(Scheduler::class);
+        $expected = [];
         $data['parent'] = $id;
         $data['collections'] = ['bar'];
         $data['endpoints'] = ['foo'];
-        $scheduler->expects($this->at(0))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['bar'];
         $data['endpoints'] = ['bar'];
-        $scheduler->expects($this->at(2))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['foo'];
         $data['endpoints'] = ['foo'];
-        $scheduler->expects($this->at(4))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['foo'];
         $data['endpoints'] = ['bar'];
-        $scheduler->expects($this->at(6))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
-        $scheduler->expects($this->exactly(4))->method('addJob');
+        $calls = [];
+        $scheduler = $this->createSchedulerRecordingAddJob($calls);
 
         $sync = new Sync($factory, $this->getDb(), $scheduler, $this->createMock(Logger::class));
         $sync->setId($id);
@@ -197,6 +189,8 @@ class SyncTest extends TestCase
 
         $sync->setData($data);
         $sync->start();
+
+        $this->assertEquals($expected, $calls);
     }
 
     public function testSyncParalellCollectionsAndNonParalellEndpoints()
@@ -222,33 +216,26 @@ class SyncTest extends TestCase
             ],
         ];
 
-        $scheduler = $this->createMock(Scheduler::class);
+        $expected = [];
         $data['parent'] = $id;
         $data['collections'] = ['bar'];
         $data['endpoints'] = ['foo'];
-        $scheduler->expects($this->at(0))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['foo'];
         $data['endpoints'] = ['foo'];
-        $scheduler->expects($this->at(2))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['bar'];
         $data['endpoints'] = ['bar'];
-        $scheduler->expects($this->at(4))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
         $data['collections'] = ['foo'];
         $data['endpoints'] = ['bar'];
-        $scheduler->expects($this->at(6))
-            ->method('addJob')
-            ->with(Sync::class, $data);
+        $expected[] = [Sync::class, $data];
 
-        $scheduler->expects($this->exactly(4))->method('addJob');
+        $calls = [];
+        $scheduler = $this->createSchedulerRecordingAddJob($calls);
 
         $sync = new Sync($factory, $this->getDb(), $scheduler, $this->createMock(Logger::class));
         $sync->setId($id);
@@ -258,17 +245,33 @@ class SyncTest extends TestCase
 
         $sync->setData($data);
         $sync->start();
+
+        $this->assertEquals($expected, $calls);
     }
 
     protected function getDb()
     {
-        return new MockDatabase('foobar', [
-            'typeMap' => [
-                'root' => 'array',
-                'document' => 'array',
-                'array' => 'array',
-            ],
-        ]);
+        return $this->mongodb;
+    }
+
+    /**
+     * Scheduler mock which records class and data of every addJob() call in order.
+     *
+     * Replaces the former $this->at() expectations (removed in PHPUnit 10): the
+     * expected jobs are compared with assertEquals() after the sync has run.
+     */
+    protected function createSchedulerRecordingAddJob(array &$calls): Scheduler
+    {
+        $scheduler = $this->createMock(Scheduler::class);
+        $scheduler
+            ->method('addJob')
+            ->willReturnCallback(function ($class, $data) use (&$calls) {
+                $calls[] = [$class, $data];
+
+                return $this->createStub(Process::class);
+            });
+
+        return $scheduler;
     }
 
     protected function getMockEndpoint($name)
@@ -287,12 +290,12 @@ class SyncTest extends TestCase
         $mock = $this->createMock(CollectionInterface::class);
         $mock
             ->method('getEndpoints')
-            ->will($this->returnCallback(function ($query) use ($that) {
+            ->willReturnCallback(function ($query) use ($that) {
                 $endpoints = $query['name']['$in'];
                 foreach ($endpoints as $endpoint) {
                     yield $that->getMockEndpoint($endpoint);
                 }
-            }));
+            });
 
         $mock->method('getName')->willReturn($name);
 
@@ -305,12 +308,12 @@ class SyncTest extends TestCase
         $mock = $this->createMock(ResourceNamespaceInterface::class);
         $mock
             ->method('getCollections')
-            ->will($this->returnCallback(function ($query) use ($that) {
+            ->willReturnCallback(function ($query) use ($that) {
                 $collections = $query['name']['$in'];
                 foreach ($collections as $collection) {
                     yield $that->getMockCollection($collection);
                 }
-            }));
+            });
 
         $mock->method('getName')->willReturn($name);
 
