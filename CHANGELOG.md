@@ -1,16 +1,145 @@
-## 2.4.2-beta2
+## 2.8.5
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
-**Date**: Fri Sep 20 11:30:00 CEST 2024
+**Date**: Sun Nov 22 10:45:00 CEST 2026
+
+### Bugfix
+* Run job-notification only when status is failed or timeout
+
+## 2.8.4
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Nov 22 10:30:00 CEST 2026
+
+### Bugfix
+* Removed notifications for canceled jobs
+
+## 2.8.3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sat Nov 07 23:45:00 CEST 2026
+
+### Feature
+* Task-Scheduler: upgraded to v4.1.1
+* Notification: enabled job notifications
+
+## 2.8.2
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Fri Sep 04 12:00:00 CEST 2026
+
+### Bugfix
+* Polyright-Endpoint: allow multiple attribute divider
+
+## 2.8.1
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sat Jul 11 23:45:00 CEST 2026
+
+### Feature
+* Implemented reduceImageFileSizeByBlob core function
+
+## 2.8.0
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Wed Apr 29 16:00:00 CEST 2026
+
+### Feature
+* Implementation of PolyrightEndpoint
+
+## 2.7.4
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Fri Jan 23 18:30:00 CEST 2026
+
+### Bugfix
+* Mattermost-Endpoint: user-props
+
+## 2.7.3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Mon Sep 22 23:45:00 CEST 2025
+
+### Bugfix
+* Mysql-Endpoint: added backticks to table name
+
+## 2.7.2
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Fri Jun 13 15:30:00 CEST 2025
+
+### Feature
+* LDAP-Endpoint: configure attributes to be read from source endpoint
+
+## 2.7.1
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Wed May 21 13:15:00 CEST 2025
+
+### Bugfix
+* Use batch call to add multiple users to team
+
+## 2.7.0
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Wed May 14 17:30:00 CEST 2025
+
+### Feature
+* Implementation of MattermostEndpoint
+
+## 2.6.3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Wed Mar 05 16:00:00 CEST 2025
+
+### Bugfix
+* Umlaut fix for balloon endpoint filter
+
+## 2.6.2
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Wed Feb 26 16:30:00 CEST 2025
+
+### Bugfix
+* Check multidimensional when calculate array diff
+
+## 2.6.1
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Fri Feb 21 12:00:00 CEST 2025
+
+### Bugfix
+* Array import (ImportWorkflow)
+
+## 2.6.0
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Fri Feb 14 15:30:00 CEST 2025
+
+### Feature
+* Implemented objectId core function (MongoDB\BSON\ObjectId)
+
+## 2.5.1
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Thu Dec 12 22:30:00 CEST 2024
+
+### Bugfix
+* Stripslashes when read filter out of job config
+
+## 2.5.0
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Mon Dec 02 22:00:00 CEST 2024
+
+### Feature
+* MongoDB Endpoint: extended filter_one to search for MongoDB\BSON\ObjectId
+* Implemented isoDate core function (MongoDB\BSON\UTCDateTime)
+
+## 2.4.4
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Fri Nov 01 16:20:00 CEST 2024
+
+### Feature
+* Micro-Auth: updated to v1.1.1
+
+## 2.4.3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Thu Okt 17 15:00:00 CEST 2024
+
+### Feature
+* Task-Scheduler: downgraded to v4.0.11
+* Micro-Auth: updated to v1.1.0
+
+## 2.4.2
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Tue Sep 24 14:30:00 CEST 2024
 
 ### Feature
 * Task-Scheduler: updated to v4.0.17
-
-## 2.4.2-beta1
-**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
-**Date**: Mon Sep 04 15:00:00 CEST 2024
-
-### Feature
-* Task-Scheduler: updated to v4.0.16
 
 ## 2.4.1
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
