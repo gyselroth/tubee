@@ -156,7 +156,7 @@ class Engine extends \V8Js
     /**
      * Create MongoDB\BSON\ObjectId.
      */
-    public function objectId(string $id = null): ObjectId
+    public function objectId(?string $id = null): ObjectId
     {
         return new ObjectId($id);
     }

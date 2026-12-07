@@ -82,7 +82,7 @@ final class QueryMatcher
                         throw new \InvalidArgumentException('unsupported query operator '.$key);
                     }
 
-                    [$exists, $value] = self::resolve($document, $key);
+                    list($exists, $value) = self::resolve($document, $key);
 
                     if (!self::matchesCondition($exists, $value, $condition)) {
                         return false;

@@ -20,7 +20,6 @@ use Tubee\Collection\CollectionInterface;
 use Tubee\Endpoint\EndpointInterface;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
-use Tubee\Testsuite\Unit\MongoTestCase;
 
 class SyncTest extends MongoTestCase
 {

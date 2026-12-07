@@ -24,19 +24,19 @@ use PHPUnit\Framework\TestCase;
 abstract class MongoTestCase extends TestCase
 {
     /**
-     * @var Database|null
+     * @var null|Database
      */
     protected $mongodb;
 
     /**
-     * @var Client|null
+     * @var null|Client
      */
     private $mongoClient;
 
     /**
      * Pid of the process which created the database.
      *
-     * @var int|false
+     * @var false|int
      */
     private $ownerPid = false;
 
