@@ -146,56 +146,6 @@ class Engine extends \V8Js
     }
 
     /**
-     * Create MongoDB\BSON\UTCDateTime.
-     */
-    public function isoDate($miliseconds = null): UTCDateTime
-    {
-        return new UTCDateTime($miliseconds);
-    }
-
-    /**
-     * Create MongoDB\BSON\ObjectId.
-     */
-    public function objectId(?string $id = null): ObjectId
-    {
-        return new ObjectId($id);
-    }
-
-    public function hmacHash(string $data, string $secret, string $algo = 'sha256'): string
-    {
-        return hash_hmac($algo, $data, $secret);
-    }
-
-    public function reduceImageFileSizeByBlob(string $blob, int $quality = 50): string
-    {
-        $image = new \Imagick();
-        $image->readImageBlob(base64_decode($blob));
-        $image->stripImage();
-
-        switch (strtolower($image->getImageFormat())) {
-            case 'jpeg':
-            case 'jpg':
-                $image->setImageCompression(\Imagick::COMPRESSION_JPEG);
-                $image->setImageCompressionQuality($quality);
-
-                break;
-            case 'webp':
-                $image->setImageCompressionQuality($quality);
-
-                break;
-            case 'png':
-                $image->setOption('png:compression-level', '9');
-
-                break;
-        }
-
-        $result = $image->getImageBlob();
-        $image->clear();
-
-        return base64_encode($result);
-    }
-
-    /**
      * Register functions.
      */
     protected function registerFunctions(): void

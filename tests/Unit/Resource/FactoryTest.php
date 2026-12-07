@@ -28,6 +28,8 @@ class FactoryTest extends TestCase
 
     public function testGetSchema()
     {
+        // only checks that the schema can be loaded without an exception
+        $this->expectNotToPerformAssertions();
         $this->factory->getSchema('Namespace');
     }
 

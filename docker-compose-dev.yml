@@ -93,3 +93,5 @@ services:
 #      - ucs-endpoint
     environment:
       - TUBEE_MONGODB_URI=mongodb://mongodb4:27017
+      - MONGODB_URI=mongodb://mongodb4:27017/?directConnection=true
+      - MONGODB_REPLSET_HOST=mongodb4:27017

@@ -219,7 +219,7 @@ class Factory
         }
 
         $offset = $this->calcOffset($total, $offset);
-        $result = $collection->find($query, [
+        $result = $collection->find($query ?? [], [
             'projection' => ['history' => 0],
             'skip' => $offset,
             'limit' => $limit,

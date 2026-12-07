@@ -443,11 +443,10 @@ class AbstractRestTest extends TestCase
         $response->method('getBody')
             ->willReturn($body);
 
+        // Guzzle 7: get(), post() etc. are real methods (ClientTrait), not handled by __call()
         $client = $this->createMock(Client::class);
-        $client->expects($this->once())->method('__call')
-            ->with(
-                $this->equalTo($verb)
-            )->willReturn($response);
+        $client->expects($this->once())->method($verb)
+            ->willReturn($response);
 
         return $client;
     }

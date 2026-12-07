@@ -60,6 +60,10 @@ class LocalFilesystemTest extends TestCase
 
     public function testOpenWriteStreamFailed()
     {
+        if (function_exists('posix_geteuid') && 0 === posix_geteuid()) {
+            $this->markTestSkipped('root ignores directory permissions, run the tests as unprivileged user');
+        }
+
         $path = '/tmp/'.uniqid();
         mkdir($path, 0550);
         $this->expectException(Exception\OpenStreamFailed::class);

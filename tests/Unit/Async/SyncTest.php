@@ -20,6 +20,7 @@ use Tubee\Collection\CollectionInterface;
 use Tubee\Endpoint\EndpointInterface;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
+use Tubee\Testsuite\Unit\MongoTestCase;
 
 class SyncTest extends MongoTestCase
 {
@@ -32,7 +33,7 @@ class SyncTest extends MongoTestCase
             ->with('foo')
             ->willReturn($this->getMockNamespace('foo'));
 
-        $scheduler = $this->createMock(Scheduler::class);
+        $scheduler = $this->createScheduler();
         $scheduler->expects($this->never())->method('addJob');
 
         $sync = new Sync($factory, $this->getDb(), $scheduler, $this->createMock(Logger::class));
@@ -124,7 +125,7 @@ class SyncTest extends MongoTestCase
             ],
         ];
 
-        $scheduler = $this->createMock(Scheduler::class);
+        $scheduler = $this->createScheduler();
         $scheduler->expects($this->never())->method('addJob');
 
         $sync = new Sync($factory, $this->getDb(), $scheduler, $this->createMock(Logger::class));
@@ -261,14 +262,30 @@ class SyncTest extends MongoTestCase
      */
     protected function createSchedulerRecordingAddJob(array &$calls): Scheduler
     {
-        $scheduler = $this->createMock(Scheduler::class);
+        $scheduler = $this->createScheduler();
         $scheduler
             ->method('addJob')
             ->willReturnCallback(function ($class, $data) use (&$calls) {
                 $calls[] = [$class, $data];
 
-                return $this->createStub(Process::class);
+                // ObjectId is final, PHPUnit can not generate it as return value of a stub
+                $process = $this->createStub(Process::class);
+                $process->method('getId')->willReturn(new ObjectId());
+
+                return $process;
             });
+
+        return $scheduler;
+    }
+
+    /**
+     * Scheduler mock with a valid job queue name, the sync accesses the job collection
+     * (a real database rejects the empty name a plain mock would return).
+     */
+    protected function createScheduler()
+    {
+        $scheduler = $this->createMock(Scheduler::class);
+        $scheduler->method('getJobQueue')->willReturn('taskscheduler');
 
         return $scheduler;
     }

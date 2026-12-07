@@ -6,8 +6,8 @@
          colors="true">
     <testsuites>
         <testsuite name="Package Test Suite">
-            <directory suffix=".php">./tests/</directory>
-            <exclude>./tests/Unit/Bootstrap.php</exclude>
+            <!-- only *Test.php: Bootstrap.php, MongoTestCase.php and helpers are no tests -->
+            <directory suffix="Test.php">./tests/</directory>
         </testsuite>
     </testsuites>
 
