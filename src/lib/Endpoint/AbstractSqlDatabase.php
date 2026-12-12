@@ -62,7 +62,7 @@ abstract class AbstractSqlDatabase extends AbstractEndpoint
             return true;
         }
 
-        $this->socket->query('TRUNCATE `'.$this->table.'`;');
+        $this->socket->executeQuery('TRUNCATE `'.$this->table.'`;');
 
         return true;
     }

@@ -158,7 +158,7 @@ class Balloon implements StorageInterface
             $result = $this->balloon->restCall('/api/v2/files/chunk', $query, 'PUT');
 
             ++$index;
-            $session = $result['session'];
+            $session = $result['session'] ?? null;
         }
 
         return fclose($stream);

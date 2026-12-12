@@ -75,11 +75,15 @@ class Wrapper extends \PDO
     /**
      * Select query.
      */
-    public function executeQuery(string $query): bool
+    public function executeQuery(string $query, bool $simulate = false): bool
     {
         $this->logger->debug('execute sql query ['.$query.']', [
             'category' => static::class,
         ]);
+
+        if ($simulate === true) {
+            return true;
+        }
 
         $result = $this->exec($query);
 

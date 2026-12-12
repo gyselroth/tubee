@@ -57,7 +57,7 @@ class ApiClient
     /**
      * construct.
      */
-    public function __construct(array $config = [], LoggerInterface $logger)
+    public function __construct(array $config, LoggerInterface $logger)
     {
         $this->setOptions($config);
         $this->logger = $logger;

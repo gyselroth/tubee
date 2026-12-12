@@ -106,19 +106,19 @@ class Wrapper extends \mysqli
     /**
      * Select query.
      */
-    public function query($query, $resultmode = null)
+    public function executeQuery(string $query): bool
     {
         $this->logger->debug('execute sql query ['.$query.']', [
             'category' => static::class,
         ]);
 
-        $result = parent::query($query);
+        $result = $this->query($query);
 
         if (false === $result) {
             throw new Exception\InvalidQuery('failed to execute sql query with error '.$this->error.' ('.$this->errno.')');
         }
 
-        return $result;
+        return true;
     }
 
     /**
