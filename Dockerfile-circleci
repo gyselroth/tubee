@@ -4,7 +4,8 @@ RUN apt update && apt install -y \
   imagemagick \
   unixodbc-dev \
   libmagickwand-dev \
-  libldap2-dev
+  libldap2-dev \
+  git
 
 RUN docker-php-ext-install ldap pcntl sysvmsg mysqli
 RUN ln -s /usr/lib/x86_64-linux-gnu/libldap.so /usr/lib/libldap.so

@@ -38,9 +38,6 @@ jobs:
             - composer-v1-{{ checksum "composer.lock" }}
             - composer-v1-
       - run:
-          name: Configure Composer auth
-          command: composer config -g github-oauth.github.com "$GITHUB_TOKEN"
-      - run:
           name: build
           command: |
             if [ -z "${CIRCLE_TAG}" ];
