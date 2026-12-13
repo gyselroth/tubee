@@ -5,9 +5,11 @@ RUN apt update && apt install -y \
   unixodbc-dev \
   libmagickwand-dev \
   libldap2-dev \
-  git
+  git \
+  unzip \
+  libzip-dev
 
-RUN docker-php-ext-install ldap pcntl sysvmsg mysqli
+RUN docker-php-ext-install ldap pcntl sysvmsg mysqli zip
 RUN ln -s /usr/lib/x86_64-linux-gnu/libldap.so /usr/lib/libldap.so
 
 RUN pecl install mongodb \
