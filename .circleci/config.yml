@@ -22,6 +22,11 @@ jobs:
       # transactions need a replica set, tests/Unit/Bootstrap.php initiates it.
       - image: mongo:8.0
         command: ["--replSet", "rs0", "--bind_ip_all"]
+        environment:
+          # Workaround for MongoDB 8.x on Linux kernel 6.19 - 7.0.13 (CircleCI hosts):
+          # https://jira.mongodb.org/browse/SERVER-121912
+          # Can be removed once the hosts run kernel >= 7.0.14.
+          GLIBC_TUNABLES: glibc.pthread.rseq=1
     environment:
       MONGODB_URI: mongodb://localhost:27017/?directConnection=true
       MONGODB_REPLSET_HOST: localhost:27017

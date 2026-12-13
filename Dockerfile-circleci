@@ -21,4 +21,8 @@ RUN echo "extension = apcu.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
   && echo "extension = xdebug.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
   && echo "xdebug.mode = coverage" | tee -a /usr/local/etc/php/php.ini > /dev/null
 
+RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
+ && php composer-setup.php --filename=composer --install-dir=/usr/bin \
+ && php -r "unlink('composer-setup.php');"
+
 RUN echo 'memory_limit = -1' | tee -a /usr/local/etc/php/conf.d/docker-php-memlimit.ini > /dev/null
