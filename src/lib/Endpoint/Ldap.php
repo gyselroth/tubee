@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Tubee\Ldap\Connection as LdapServer;
+use Micro\Auth\Ldap\Connection as LdapServer;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;

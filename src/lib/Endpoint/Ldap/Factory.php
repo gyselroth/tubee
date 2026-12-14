@@ -11,11 +11,11 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint\Ldap;
 
-use Tubee\Ldap\Connection as LdapServer;
 use Psr\Log\LoggerInterface;
 use Tubee\Collection\CollectionInterface;
 use Tubee\Endpoint\EndpointInterface;
 use Tubee\Endpoint\Ldap as LdapEndpoint;
+use Micro\Auth\Ldap\Connection as LdapServer;
 use Tubee\Workflow\Factory as WorkflowFactory;
 
 class Factory

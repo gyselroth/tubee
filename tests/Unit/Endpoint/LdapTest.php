@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit\Endpoint;
 
+use Micro\Auth\Ldap\Connection as LdapClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -21,7 +22,6 @@ use Tubee\Endpoint\Ldap;
 use Tubee\Endpoint\Ldap\Exception as LdapException;
 use Tubee\EndpointObject\EndpointObjectInterface;
 use Tubee\Exception\InvalidJson as InvalidJsonException;
-use Tubee\Ldap\Connection as LdapClient;
 use Tubee\Workflow\Factory as WorkflowFactory;
 
 class LdapTest extends TestCase

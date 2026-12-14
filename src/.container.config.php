@@ -40,7 +40,7 @@ use Tubee\V8\Engine as V8Engine;
 use Psr\SimpleCache\CacheInterface;
 use Cache\Adapter\Void\VoidCachePool;
 use Cache\Adapter\Apcu\ApcuCachePool;
-use Tubee\Ldap\Connection as LdapConnection;
+use Micro\Auth\Ldap\Connection as LdapConnection;
 use Tubee\Log\MongoDBFormatter as MongoDBFormatter;
 use TaskScheduler\JobInterface;
 use Psr\Http\Message\StreamFactoryInterface;
