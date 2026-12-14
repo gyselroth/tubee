@@ -65,14 +65,20 @@ require_once './vendor/autoload.php';
     } catch (CommandException $e) {
         switch ($e->getCode()) {
             case 94: // NotYetInitialized
-                $manager->executeCommand('admin', new Command([
-                    'replSetInitiate' => [
-                        '_id' => 'rs0',
-                        'members' => [
-                            ['_id' => 0, 'host' => $host],
+                try {
+                    $manager->executeCommand('admin', new Command([
+                        'replSetInitiate' => [
+                            '_id' => 'rs0',
+                            'members' => [
+                                ['_id' => 0, 'host' => $host],
+                            ],
                         ],
-                    ],
-                ]));
+                    ]));
+                } catch (CommandException $e) {
+                    if (23 !== $e->getCode()) {
+                        $fail('replSetInitiate failed: '.$e->getMessage());
+                    }
+                }
 
                 break;
             case 76: // NoReplicationEnabled
