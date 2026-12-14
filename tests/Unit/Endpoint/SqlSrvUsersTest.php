@@ -190,19 +190,13 @@ class SqlSrvUsersTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testCreateMechanismWindowWithSqlInvalidQuery()
+    public function testCreateMechanismWindowsWithSqlInvalidLoginQuery()
     {
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->atLeastOnce())
+        $mock->expects($this->once())
             ->method('query')
-            ->with($this->callback(static function (string $sql): bool {
-                // the statement after CREATE LOGIN fails
-                if (str_starts_with($sql, 'CREATE USER')) {
-                    throw new InvalidQuery();
-                }
-
-                return true;
-            }));
+            ->with('CREATE LOGIN [foobar] FROM WINDOWS')
+            ->willThrowException(new InvalidQuery());
 
         $object = [
             'mechanism' => 'windows',
@@ -215,8 +209,7 @@ class SqlSrvUsersTest extends TestCase
             'data' => ['options' => ['filter_one' => '{"uid":"foo"}']],
         ]);
 
-        $result = $ep->create($this->createMock(AttributeMapInterface::class), $object);
-        $this->assertEquals(null, $result);
+        $this->assertNull($ep->create($this->createMock(AttributeMapInterface::class), $object));
     }
 
     public function testCreateMechanismLocalMissingPassword()
