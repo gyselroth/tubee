@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit\Endpoint;
 
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -27,6 +28,18 @@ use Tubee\Workflow\Factory as WorkflowFactory;
 
 class SqlSrvUsersTest extends TestCase
 {
+    /**
+     * Statements registered with expectQueriesInOrder() which were not executed yet.
+     *
+     * @var string[]
+     */
+    private array $pendingQueries = [];
+
+    protected function assertPostConditions(): void
+    {
+        $this->assertSame([], $this->pendingQueries, 'Expected queries were not executed (in this order)');
+    }
+
     public function testSetupDefaultSettings()
     {
         $wrapper = $this->createMock(SqlSrvWrapper::class);
@@ -126,8 +139,11 @@ class SqlSrvUsersTest extends TestCase
     public function testCreateMechanismWindowsWithSql()
     {
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('CREATE LOGIN [foobar] FROM WINDOWS');
-        $mock->expects($this->at(2))->method('query')->with('CREATE USER [bar] FOR LOGIN [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'CREATE LOGIN [foobar] FROM WINDOWS',
+            'CREATE USER [bar] FOR LOGIN [foobar]',
+        );
         $mock->method('getQueryResult')->willReturn([
             ['principal_id' => 1],
         ]);
@@ -149,9 +165,12 @@ class SqlSrvUsersTest extends TestCase
     public function testCreateMechanismWindowsWithSqlAndRoles()
     {
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('CREATE LOGIN [foobar] FROM WINDOWS');
-        $mock->expects($this->at(2))->method('query')->with('CREATE USER [bar] FOR LOGIN [foobar]');
-        $mock->expects($this->at(3))->method('query')->with('EXEC sp_addrolemember foobarrole, [bar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'CREATE LOGIN [foobar] FROM WINDOWS',
+            'CREATE USER [bar] FOR LOGIN [foobar]',
+            'EXEC sp_addrolemember foobarrole, [bar]',
+        );
         $mock->method('getQueryResult')->willReturn([
             ['principal_id' => 1],
         ]);
@@ -174,9 +193,16 @@ class SqlSrvUsersTest extends TestCase
     public function testCreateMechanismWindowWithSqlInvalidQuery()
     {
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(2))
+        $mock->expects($this->atLeastOnce())
             ->method('query')
-            ->will($this->throwException(new InvalidQuery()));
+            ->with($this->callback(static function (string $sql): bool {
+                // the statement after CREATE LOGIN fails
+                if (str_starts_with($sql, 'CREATE USER')) {
+                    throw new InvalidQuery();
+                }
+
+                return true;
+            }));
 
         $object = [
             'mechanism' => 'windows',
@@ -283,8 +309,11 @@ class SqlSrvUsersTest extends TestCase
     public function testCreateMechanismLocalDisabled()
     {
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('CREATE LOGIN [foobar] WITH PASSWORD = \'P@ssword\'');
-        $mock->expects($this->at(2))->method('query')->with('ALTER LOGIN [foobar] DISABLE');
+        $this->expectQueriesInOrder(
+            $mock,
+            'CREATE LOGIN [foobar] WITH PASSWORD = \'P@ssword\'',
+            'ALTER LOGIN [foobar] DISABLE',
+        );
         $mock->method('getQueryResult')->willReturn([
             ['principal_id' => 1],
         ]);
@@ -326,9 +355,12 @@ class SqlSrvUsersTest extends TestCase
 
         $mock = $this->createMock(Wrapper::class);
         $mock->method('queryOnAllDbs')->willReturn($all_sql_users);
-        $mock->expects($this->at(2))->method('query')->with('USE [foo-foo] DROP USER [foo]');
-        $mock->expects($this->at(3))->method('query')->with('USE [bar-bar] DROP USER [bar]');
-        $mock->expects($this->at(4))->method('query')->with('DROP LOGIN [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'USE [foo-foo] DROP USER [foo]',
+            'USE [bar-bar] DROP USER [bar]',
+            'DROP LOGIN [foobar]',
+        );
 
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
@@ -685,8 +717,11 @@ class SqlSrvUsersTest extends TestCase
         ];
 
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('DROP USER [sqlname]');
-        $mock->expects($this->at(2))->method('query')->with('DROP LOGIN [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'DROP USER [sqlname]',
+            'DROP LOGIN [foobar]',
+        );
 
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
@@ -816,8 +851,11 @@ class SqlSrvUsersTest extends TestCase
         ];
 
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('EXEC sp_addrolemember foorole, [foobar]');
-        $mock->expects($this->at(2))->method('query')->with('EXEC sp_addrolemember barrole, [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'EXEC sp_addrolemember foorole, [foobar]',
+            'EXEC sp_addrolemember barrole, [foobar]',
+        );
 
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
@@ -854,9 +892,12 @@ class SqlSrvUsersTest extends TestCase
         ];
 
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('EXEC sp_addrolemember foorole, [foobar]');
-        $mock->expects($this->at(2))->method('query')->with('EXEC sp_addrolemember barrole, [foobar]');
-        $mock->expects($this->at(3))->method('query')->with('EXEC sp_droprolemember foobarrole, [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'EXEC sp_addrolemember foorole, [foobar]',
+            'EXEC sp_addrolemember barrole, [foobar]',
+            'EXEC sp_droprolemember foobarrole, [foobar]',
+        );
 
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
@@ -895,9 +936,12 @@ class SqlSrvUsersTest extends TestCase
         ];
 
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('EXEC sp_addrolemember foorole, [foobar]');
-        $mock->expects($this->at(2))->method('query')->with('EXEC sp_droprolemember foobarrole, [foobar]');
-        $mock->expects($this->at(3))->method('query')->with('EXEC sp_droprolemember barrole, [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'EXEC sp_addrolemember foorole, [foobar]',
+            'EXEC sp_droprolemember foobarrole, [foobar]',
+            'EXEC sp_droprolemember barrole, [foobar]',
+        );
 
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
@@ -968,8 +1012,11 @@ class SqlSrvUsersTest extends TestCase
         ];
 
         $mock = $this->createMock(Wrapper::class);
-        $mock->expects($this->at(1))->method('query')->with('EXEC sp_droprolemember foorole, [foobar]');
-        $mock->expects($this->at(2))->method('query')->with('EXEC sp_droprolemember barrole, [foobar]');
+        $this->expectQueriesInOrder(
+            $mock,
+            'EXEC sp_droprolemember foorole, [foobar]',
+            'EXEC sp_droprolemember barrole, [foobar]',
+        );
 
         $ep_object = $this->createMock(EndpointObjectInterface::class);
         $ep_object->method('getData')->willReturn($ep_object_data);
@@ -1065,5 +1112,27 @@ class SqlSrvUsersTest extends TestCase
         $result = $ep->change($this->createMock(AttributeMapInterface::class), $diff, $object, $ep_object);
 
         $this->assertEquals(null, $result);
+    }
+
+    /**
+     * Replacement for $this->at(), which was removed in PHPUnit 10.
+     *
+     * Asserts that the given statements are passed to Wrapper::query() in this
+     * order. Other queries may run in between, just like the other mock calls
+     * at() used to count. The check runs in assertPostConditions().
+     */
+    private function expectQueriesInOrder(MockObject $wrapper, string ...$expected): void
+    {
+        $this->pendingQueries = $expected;
+
+        $wrapper->expects($this->atLeast(count($expected)))
+            ->method('query')
+            ->with($this->callback(function (string $sql): bool {
+                if ($this->pendingQueries !== [] && $sql === $this->pendingQueries[0]) {
+                    array_shift($this->pendingQueries);
+                }
+
+                return true;
+            }));
     }
 }

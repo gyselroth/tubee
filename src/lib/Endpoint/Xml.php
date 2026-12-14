@@ -355,6 +355,8 @@ class Xml extends AbstractFile
 
             return $this->build($node, $filter);
         }
+
+        throw new Exception\ObjectNotFound('no object found with filter '.$filter);
     }
 
     /**

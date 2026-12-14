@@ -16,8 +16,6 @@ parameters:
         - '#Tubee\\Rest\\Helper#'
         - '#Access to an undefined property Tubee\\V8\\Engine::\$logger#'
         - '#Access to an undefined property Tubee\\V8\\Engine::\$crypt#'
-        - '#Method Tubee\\Endpoint\\Xml::getOne\(\) should return Tubee\\EndpointObject\\EndpointObjectInterface but return statement is missing.#'
-        - '#Method Tubee\\Rest\\Middlewares\\Acl::process\(\) should return Psr\\Http\\Message\\ResponseInterface but return statement is missing.#'
         - message: '#Undefined variable: \$this#'
           path: src/lib/Rest/Helper.php
     reportUnmatchedIgnoredErrors: false

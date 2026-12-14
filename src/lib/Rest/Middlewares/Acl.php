@@ -50,5 +50,7 @@ class Acl implements MiddlewareInterface
         if ($identity === null || $this->acl->isAllowed($request, $identity)) {
             return $handler->handle($request);
         }
+
+        throw new \RuntimeException('access to '.$target.' denied');
     }
 }
