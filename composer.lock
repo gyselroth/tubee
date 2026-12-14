@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a3e888b418f408205fc71ee60cdb60a2",
+    "content-hash": "d64a488bb7de7a2a6707098fa83fac96",
     "packages": [
         {
             "name": "bramus/ansi-php",
@@ -9719,7 +9719,8 @@
         "ext-mongodb": "*",
         "ext-curl": "*",
         "ext-apcu": "*",
-        "ext-json": "*"
+        "ext-json": "*",
+        "ext-ldap": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

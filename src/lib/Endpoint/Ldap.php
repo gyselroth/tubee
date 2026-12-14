@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Dreamscapes\Ldap\Core\Ldap as LdapServer;
+use Tubee\Ldap\Connection as LdapServer;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -32,7 +32,7 @@ class Ldap extends AbstractEndpoint
     /**
      * Ldap.
      *
-     * @var Ldap
+     * @var LdapServer
      */
     protected $ldap;
 
@@ -209,9 +209,15 @@ class Ldap extends AbstractEndpoint
             $rdn_attr = explode('=', $dn);
             $rdn_attr = strtolower(array_shift($rdn_attr));
 
-            if (isset($diff[$rdn_attr])) {
-                unset($diff[$rdn_attr]);
-            }
+            // $diff is a list of ldap_modify_batch() entries (see getDiff()),
+            // the rdn attribute has already been set by the rename.
+            $diff = array_values(array_filter($diff, function ($mod, $key) use ($rdn_attr) {
+                if (is_string($key) && strtolower($key) === $rdn_attr) {
+                    return false;
+                }
+
+                return !isset($mod['attrib']) || strtolower($mod['attrib']) !== $rdn_attr;
+            }, ARRAY_FILTER_USE_BOTH));
         }
 
         if ($simulate === false) {
@@ -292,7 +298,7 @@ class Ldap extends AbstractEndpoint
     {
         $filter = $this->transformQuery($query);
 
-        return $this->ldap->ldapSearch($this->basedn, $filter)->countEntries();
+        return count($this->ldap->search($this->basedn, $filter, ['1.1']));
     }
 
     /**
@@ -305,8 +311,7 @@ class Ldap extends AbstractEndpoint
 
         $i = 0;
 
-        $result = $this->ldap->ldapSearch($this->basedn, $filter, $this->source_attributes)->getEntries();
-        array_shift($result);
+        $result = $this->ldap->search($this->basedn, $filter, $this->source_attributes);
 
         foreach ($result as $object) {
             yield $this->build($this->prepareRawObject($object));
@@ -366,8 +371,8 @@ class Ldap extends AbstractEndpoint
         $filter = $this->transformQuery($this->getFilterOne($object));
         $this->logGetOne($filter);
 
-        $result = $this->ldap->ldapSearch($this->basedn, $filter, $attributes);
-        $count = $result->countEntries();
+        $result = $this->ldap->search($this->basedn, $filter, $attributes);
+        $count = count($result);
 
         if ($count > 1) {
             throw new Exception\ObjectMultipleFound('found more than one object with filter '.$filter);
@@ -376,7 +381,7 @@ class Ldap extends AbstractEndpoint
             throw new Exception\ObjectNotFound('no object found with filter '.$filter);
         }
 
-        return $this->build($this->prepareRawObject($result->getEntries()[0]), $filter);
+        return $this->build($this->prepareRawObject($result[0]), $filter);
     }
 
     /**

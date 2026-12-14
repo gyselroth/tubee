@@ -40,7 +40,7 @@ use Tubee\V8\Engine as V8Engine;
 use Psr\SimpleCache\CacheInterface;
 use Cache\Adapter\Void\VoidCachePool;
 use Cache\Adapter\Apcu\ApcuCachePool;
-use Dreamscapes\Ldap\Core\Ldap as DreamscapesLdap;
+use Tubee\Ldap\Connection as LdapConnection;
 use Tubee\Log\MongoDBFormatter as MongoDBFormatter;
 use TaskScheduler\JobInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -50,7 +50,7 @@ return [
     JobInterface::class => [
         'singleton' => false,
     ],
-    DreamscapesLdap::class => [
+    LdapConnection::class => [
         'singleton' => false
     ],
     Dispatcher::class => [
