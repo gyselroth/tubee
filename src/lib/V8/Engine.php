@@ -34,7 +34,7 @@ class Engine extends \V8Js
         parent::__construct('core');
         $this->logger = $logger;
         $this->registerFunctions();
-        $this->setMemoryLimit(50000000);
+        $this->setMemoryLimit(268435456);
     }
 
     public function result($result)
