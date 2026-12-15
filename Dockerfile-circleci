@@ -1,29 +1,49 @@
+
 FROM --platform=linux/amd64 php:8.3-fpm
 
-RUN apt update && apt install -y \
+# System packages + Docker CLI
+RUN apt-get update && apt-get install -y \
+  ca-certificates \
+  curl \
+  gnupg \
   imagemagick \
   unixodbc-dev \
   libmagickwand-dev \
   libldap2-dev \
   git \
   unzip \
-  libzip-dev
+  libzip-dev \
+  && install -m 0755 -d /etc/apt/keyrings \
+  && curl -fsSL https://download.docker.com/linux/debian/gpg \
+     -o /etc/apt/keyrings/docker.asc \
+  && chmod a+r /etc/apt/keyrings/docker.asc \
+  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo ${VERSION_CODENAME}) stable" \
+     > /etc/apt/sources.list.d/docker.list \
+  && apt-get update \
+  && apt-get install -y docker-ce-cli \
+  && rm -rf /var/lib/apt/lists/*
 
+# PHP extensions
 RUN docker-php-ext-install ldap pcntl sysvmsg mysqli zip
+
 RUN ln -s /usr/lib/x86_64-linux-gnu/libldap.so /usr/lib/libldap.so
 
+# PECL extensions
 RUN pecl install mongodb \
   && pecl install apcu \
   && pecl install imagick \
   && pecl install sqlsrv
 
+# Enable PHP extensions
 RUN echo "extension = apcu.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
   && echo "extension = mongodb.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
   && echo "extension = imagick.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
   && echo "extension = sqlsrv.so" | tee -a /usr/local/etc/php/php.ini > /dev/null
 
+# Composer
 RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
  && php composer-setup.php --filename=composer --install-dir=/usr/bin \
  && php -r "unlink('composer-setup.php');"
 
+# PHP memory limit
 RUN echo 'memory_limit = -1' | tee -a /usr/local/etc/php/conf.d/docker-php-memlimit.ini > /dev/null
