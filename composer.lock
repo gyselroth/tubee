@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5f9a0af317e3d66f06b12b0fc08acbdb",
+    "content-hash": "cc900ec55043c8b16804f921038b3213",
     "packages": [
         {
             "name": "bramus/ansi-php",
@@ -1123,11 +1123,17 @@
         },
         {
             "name": "gyselroth/micro-auth",
-            "version": "dev-php_update_8.3",
+            "version": "v2.0.0-beta1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/gyselroth/micro-auth",
-                "reference": "7e64b8f"
+                "url": "https://github.com/gyselroth/micro-auth.git",
+                "reference": "7e64b8fb230ead00aab909faa56c16036e57b76f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/gyselroth/micro-auth/zipball/7e64b8fb230ead00aab909faa56c16036e57b76f",
+                "reference": "7e64b8fb230ead00aab909faa56c16036e57b76f",
+                "shasum": ""
             },
             "require": {
                 "php": ">=8.1",
@@ -1152,6 +1158,7 @@
                     "Micro\\Auth\\Testsuite\\": "tests"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1174,15 +1181,26 @@
                 "micro",
                 "openid-connect"
             ],
-            "time": "2026-12-14T19:54:29+00:00"
+            "support": {
+                "issues": "https://github.com/gyselroth/micro-auth/issues",
+                "source": "https://github.com/gyselroth/micro-auth/tree/v2.0.0-beta1"
+            },
+            "time": "2026-12-14T19:54:29+00:00",
+            "published-time": "2026-12-15T19:10:00+00:00"
         },
         {
             "name": "gyselroth/micro-container",
-            "version": "dev-php82",
+            "version": "v3.0.0-beta1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/gyselroth/micro-container",
-                "reference": "f7d6b59"
+                "url": "https://github.com/gyselroth/micro-container.git",
+                "reference": "f7d6b595ceb69728bf8d374c31e37c31299c8d81"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/gyselroth/micro-container/zipball/f7d6b595ceb69728bf8d374c31e37c31299c8d81",
+                "reference": "f7d6b595ceb69728bf8d374c31e37c31299c8d81",
+                "shasum": ""
             },
             "require": {
                 "friendsofphp/proxy-manager-lts": "^1.0",
@@ -1203,6 +1221,7 @@
                     "Micro\\Container\\Testsuite\\": "tests"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1219,15 +1238,26 @@
                 "di",
                 "micro"
             ],
-            "time": "2026-11-29T22:42:55+00:00"
+            "support": {
+                "issues": "https://github.com/gyselroth/micro-container/issues",
+                "source": "https://github.com/gyselroth/micro-container/tree/v3.0.0-beta1"
+            },
+            "time": "2026-11-29T22:42:55+00:00",
+            "published-time": "2026-12-15T19:00:57+00:00"
         },
         {
             "name": "gyselroth/mongodb-php-task-scheduler",
             "version": "v5.1.0-beta1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/gyselroth/php-task-scheduler",
+                "url": "https://github.com/gyselroth/php-task-scheduler.git",
                 "reference": "d140cd857670ed46560711aa23da18aed031926c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/gyselroth/php-task-scheduler/zipball/d140cd857670ed46560711aa23da18aed031926c",
+                "reference": "d140cd857670ed46560711aa23da18aed031926c",
+                "shasum": ""
             },
             "require": {
                 "ext-mongodb": "*",
@@ -1252,6 +1282,7 @@
                     "TaskScheduler\\Testsuite\\": "tests"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -1269,7 +1300,12 @@
                 "mongodb",
                 "task-scheduler"
             ],
-            "time": "2026-12-07T19:28:59+00:00"
+            "support": {
+                "issues": "https://github.com/gyselroth/php-task-scheduler/issues",
+                "source": "https://github.com/gyselroth/php-task-scheduler/tree/v5.1.0-beta1"
+            },
+            "time": "2026-12-07T19:28:59+00:00",
+            "published-time": "2026-12-07T19:38:09+00:00"
         },
         {
             "name": "gyselroth/stream-iterator",
@@ -5940,16 +5976,16 @@
         },
         {
             "name": "composer/xdebug-handler",
-            "version": "3.1.0",
+            "version": "3.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/xdebug-handler.git",
-                "reference": "9ade436e94b5a869a88b8306d993c25538d3b478"
+                "reference": "8a9661d2e7868e86a1f1233bbfee5808ca69505a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/xdebug-handler/zipball/9ade436e94b5a869a88b8306d993c25538d3b478",
-                "reference": "9ade436e94b5a869a88b8306d993c25538d3b478",
+                "url": "https://api.github.com/repos/composer/xdebug-handler/zipball/8a9661d2e7868e86a1f1233bbfee5808ca69505a",
+                "reference": "8a9661d2e7868e86a1f1233bbfee5808ca69505a",
                 "shasum": ""
             },
             "require": {
@@ -5986,7 +6022,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/xdebug-handler/issues",
-                "source": "https://github.com/composer/xdebug-handler/tree/3.1.0"
+                "source": "https://github.com/composer/xdebug-handler/tree/3.1.1"
             },
             "funding": [
                 {
@@ -5998,8 +6034,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T19:20:28+00:00",
-            "published-time": "2026-11-25T19:31:20+00:00"
+            "time": "2026-12-15T11:02:00+00:00",
+            "published-time": "2026-12-15T11:27:50+00:00"
         },
         {
             "name": "ergebnis/agent-detector",
@@ -9645,8 +9681,6 @@
     "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "gyselroth/micro-auth": 20,
-        "gyselroth/micro-container": 20,
         "icewind/smb": 20
     },
     "prefer-stable": true,

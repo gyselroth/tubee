@@ -21,18 +21,6 @@
         {
             "type": "git",
             "url": "https://github.com/raffis/smb"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/gyselroth/php-task-scheduler"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/gyselroth/micro-container"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/gyselroth/micro-auth"
         }
     ],
     "minimum-stability": "dev",
@@ -43,8 +31,8 @@
         "ext-curl": "*",
         "ext-apcu": "*",
         "ext-json":  "*",
-        "gyselroth/micro-auth": "dev-php_update_8.3#7e64b8f",
-        "gyselroth/micro-container": "dev-php82#f7d6b59",
+        "gyselroth/micro-auth": "v2.0.0-beta1",
+        "gyselroth/micro-container": "3.0.0-beta1",
         "psr/http-factory": "^1.0.0",
         "psr/container": "^1.0.0",
         "mongodb/mongodb": "^2.2",
