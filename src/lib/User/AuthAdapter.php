@@ -46,7 +46,7 @@ class AuthAdapter extends AbstractBasic
     /**
      * Auth.
      */
-    public function plainAuth(string $username, string $password): ?array
+    public function plainAuth(string $username, #[\SensitiveParameter] string $password): ?array
     {
         $result = $this->user_factory->getOne($username);
 
