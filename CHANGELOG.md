@@ -1,3 +1,11 @@
+## 3.0.0-beta3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Dec 19 22:45:00 CEST 2026
+
+### Bugfix
+* icewind/smb: upgraded to 3.8.1
+* bugfixes in SmbEndpoint and XmlStorage
+
 ## 3.0.0-beta2
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sun Dec 19 20:30:00 CEST 2026

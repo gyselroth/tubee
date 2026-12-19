@@ -75,10 +75,10 @@ class Xml extends AbstractFile
      */
     public function setup(bool $simulate = false): EndpointInterface
     {
-        $streams = $this->storage->openReadStreams($this->file);
-
         if ($this->type === EndpointInterface::TYPE_DESTINATION) {
-            $this->writable = $this->storage->openWriteStream($this->file);
+            $streams = $this->openDestinationReadStream();
+        } else {
+            $streams = $this->storage->openReadStreams($this->file);
         }
 
         foreach ($streams as $path => $stream) {
@@ -87,9 +87,14 @@ class Xml extends AbstractFile
             $dom->preserveWhiteSpace = $this->preserve_whitespace;
 
             // read stream into memory since xml operates in-memory
-            $content = stream_get_contents($stream);
+            $content = $stream === null ? '' : stream_get_contents($stream);
 
-            if ($this->type === EndpointInterface::TYPE_DESTINATION && empty($content)) {
+            if ($this->type === EndpointInterface::TYPE_DESTINATION && $stream !== null) {
+                fclose($stream);
+                $stream = null;
+            }
+
+            if ($this->type === EndpointInterface::TYPE_DESTINATION && trim((string) $content) === '') {
                 $xml_root = $dom->createElement($this->root_name);
                 $xml_root = $dom->appendChild($xml_root);
             } else {
@@ -156,14 +161,17 @@ class Xml extends AbstractFile
     {
         foreach ($this->files as $resource) {
             if ($simulate === false && $this->type === EndpointInterface::TYPE_DESTINATION) {
+                $this->writable = $this->storage->openWriteStream($this->file);
                 $this->flush($simulate);
+
                 if (fwrite($this->writable, $resource['dom']->saveXML()) === false) {
                     throw new Exception\WriteOperationFailed('failed create xml file '.$resource['path']);
                 }
 
                 $this->storage->syncWriteStream($this->writable, $resource['path']);
-                fclose($resource['stream']);
-            } else {
+            }
+
+            if (is_resource($resource['stream'])) {
                 fclose($resource['stream']);
             }
         }
@@ -357,6 +365,29 @@ class Xml extends AbstractFile
         }
 
         throw new Exception\ObjectNotFound('no object found with filter '.$filter);
+    }
+
+    /**
+     * Open the existing destination file for reading.
+     *
+     * Yields exactly one entry. If the file does not exist yet, the stream is
+     * null and setup() starts with an empty document. Any other error (auth,
+     * network, permissions) is NOT swallowed, so an unreadable file is never
+     * overwritten with only the new records.
+     */
+    protected function openDestinationReadStream(): \Generator
+    {
+        try {
+            $stream = $this->storage->openReadStream($this->file);
+        } catch (\Tubee\Storage\Exception\NoFilesFound $e) {
+            $this->logger->debug('destination xml file ['.$this->file.'] does not exist yet, start with empty document', [
+                'category' => static::class,
+            ]);
+
+            $stream = null;
+        }
+
+        yield $this->file => $stream;
     }
 
     /**

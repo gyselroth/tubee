@@ -17,12 +17,6 @@
             "Tubee\\Testsuite\\": "tests"
         }
     },
-    "repositories": [
-        {
-            "type": "git",
-            "url": "https://github.com/raffis/smb"
-        }
-    ],
     "minimum-stability": "dev",
     "require": {
         "php": ">=8.3",
@@ -44,7 +38,7 @@
         "monolog/monolog": "^2.0.0-beta1",
         "bramus/monolog-colored-line-formatter": "~2.0",
         "laminas/laminas-servicemanager": "^3.21",
-        "icewind/smb": "dev-truncate-fix",
+        "icewind/smb": "3.8.1",
         "psr/cache": "^1.0",
         "guzzlehttp/psr7": "^2.7",
         "mindplay/middleman": "^3.0",
