@@ -1,3 +1,10 @@
+## 3.0.0-beta2
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Dec 19 20:30:00 CEST 2026
+
+### Feature
+* micro-auth: upgraded to v2.0.0-beta2
+
 ## 3.0.0-beta1
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Tue Dec 15 20:20:00 CEST 2026
