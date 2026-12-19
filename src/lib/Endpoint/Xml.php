@@ -384,7 +384,13 @@ class Xml extends AbstractFile
                 'category' => static::class,
             ]);
 
-            $stream = null;
+            yield $this->file => null;
+
+            return;
+        }
+
+        if (!is_resource($stream)) {
+            throw new \Tubee\Storage\Exception\OpenStreamFailed('failed open read stream for destination '.$this->file);
         }
 
         yield $this->file => $stream;

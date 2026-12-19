@@ -19,6 +19,7 @@ use Tubee\Endpoint\EndpointInterface;
 use Tubee\Endpoint\Exception;
 use Tubee\Endpoint\Xml;
 use Tubee\EndpointObject\EndpointObjectInterface;
+use Tubee\Storage\Exception as StorageException;
 use Tubee\Storage\StorageInterface;
 use Tubee\Workflow\Factory as WorkflowFactory;
 
@@ -27,17 +28,90 @@ class XmlTest extends TestCase
     public function testSetupDestinationEndpoint()
     {
         $storage = $this->createMock(StorageInterface::class);
+        // the destination file must not be opened for writing (= truncated) during setup
+        $storage
+            ->expects($this->never())
+            ->method('openWriteStream');
+        $storage
+            ->expects($this->never())
+            ->method('openReadStreams');
         $storage
             ->expects($this->once())
-            ->method('openWriteStream')
-            ->willReturn(fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'w'));
-        $storage
-            ->expects($this->once())
-            ->method('openReadStreams')
-            ->willReturnCallback(function () { yield 'path' => fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r'); });
+            ->method('openReadStream')
+            ->with('foobar')
+            ->willReturn(fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r'));
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
+    }
+
+    public function testSetupDestinationEndpointClosesReadStream()
+    {
+        $streamr = fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r');
+        $storage = $this->createMock(StorageInterface::class);
+        $storage->method('openReadStream')->willReturn($streamr);
+
+        $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+        $xml->setup();
+
+        // the read handle is released before the same file gets opened for writing in shutdown()
+        $this->assertFalse(is_resource($streamr));
+    }
+
+    public function testSetupDestinationEndpointFileNotFound()
+    {
+        $storage = $this->createMock(StorageInterface::class);
+        $storage
+            ->expects($this->once())
+            ->method('openReadStream')
+            ->willThrowException(new StorageException\NoFilesFound('file not found'));
+        $storage
+            ->expects($this->never())
+            ->method('openWriteStream');
+
+        $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+        $this->assertSame($xml, $xml->setup());
+    }
+
+    public function testSetupDestinationEndpointInvalidReadStream()
+    {
+        $this->expectException(StorageException\OpenStreamFailed::class);
+        $storage = $this->createMock(StorageInterface::class);
+        $storage
+            ->expects($this->once())
+            ->method('openReadStream')
+            ->willReturn(null);
+        $storage
+            ->expects($this->never())
+            ->method('openWriteStream');
+
+        $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+        $xml->setup();
+    }
+
+    public function testSetupDestinationEndpointReadFailedDoesNotWrite()
+    {
+        $storage = $this->createMock(StorageInterface::class);
+        $storage
+            ->method('openReadStream')
+            ->willThrowException(new StorageException\OpenStreamFailed('read failed'));
+        $storage
+            ->expects($this->never())
+            ->method('openWriteStream');
+        $storage
+            ->expects($this->never())
+            ->method('syncWriteStream');
+
+        $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+
+        try {
+            $xml->setup();
+            $this->fail('expected OpenStreamFailed');
+        } catch (StorageException\OpenStreamFailed $e) {
+        }
+
+        // an existing but unreadable destination file must never be overwritten
+        $xml->shutdown();
     }
 
     public function testSetupSourceEndpoint()
@@ -67,8 +141,8 @@ class XmlTest extends TestCase
             ->method('syncWriteStream');
         $storage
             ->expects($this->once())
-            ->method('openReadStreams')
-            ->willReturnCallback(function () { yield 'path' => fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r'); });
+            ->method('openReadStream')
+            ->willReturn(fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r'));
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -85,8 +159,8 @@ class XmlTest extends TestCase
             ->willReturn(fopen('php://temp/maxmemory:1', 'r'));
         $storage
             ->expects($this->once())
-            ->method('openReadStreams')
-            ->willReturnCallback(function () { yield fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r'); });
+            ->method('openReadStream')
+            ->willReturn(fopen('data://text/plain;base64,'.base64_encode('<root></root>'), 'r'));
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -207,10 +281,8 @@ class XmlTest extends TestCase
             ->expects($this->once())
             ->method('openWriteStream')
             ->willReturn($stream);
-        // destination file does not exist yet: an empty stream, setup() creates a new document
-        $storage->method('openReadStreams')->willReturnCallback(function () {
-            yield 'path' => fopen('php://memory', 'r');
-        });
+        // destination file does not exist yet: setup() creates a new document
+        $storage->method('openReadStream')->willThrowException(new StorageException\NoFilesFound('file not found'));
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -247,8 +319,8 @@ EOT;
             ->willReturn($streamw);
         $storage
             ->expects($this->once())
-            ->method('openReadStreams')
-            ->willReturnCallback(function () use ($streamr) { yield 'path' => $streamr; });
+            ->method('openReadStream')
+            ->willReturn($streamr);
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -274,6 +346,28 @@ EOT;
         $this->assertSame($expected, $result);
     }
 
+    public function testWriteStreamOpenedOnlyInShutdown()
+    {
+        $phase = 'setup';
+        $streamw = fopen('php://memory', 'w+');
+        $storage = $this->createMock(StorageInterface::class);
+        $storage->method('openReadStream')->willReturn(fopen('data://text/plain;base64,'.base64_encode('<root><row><bar>foo</bar></row></root>'), 'r'));
+        $storage
+            ->expects($this->once())
+            ->method('openWriteStream')
+            ->willReturnCallback(function () use (&$phase, $streamw) {
+                $this->assertSame('shutdown', $phase, 'destination file must not be truncated before shutdown()');
+
+                return $streamw;
+            });
+
+        $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+        $xml->setup();
+        $xml->create($this->createMock(AttributeMapInterface::class), ['foo' => 'bar']);
+        $phase = 'shutdown';
+        $xml->shutdown();
+    }
+
     public function testCreateObjectArrayValue()
     {
         $stream = fopen('php://memory', 'w+');
@@ -283,10 +377,8 @@ EOT;
             ->expects($this->once())
             ->method('openWriteStream')
             ->willReturn($stream);
-        // destination file does not exist yet: an empty stream, setup() creates a new document
-        $storage->method('openReadStreams')->willReturnCallback(function () {
-            yield 'path' => fopen('php://memory', 'r');
-        });
+        // destination file exists but is empty: setup() creates a new document
+        $storage->method('openReadStream')->willReturn(fopen('php://memory', 'r'));
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $xml->setup();
@@ -326,10 +418,8 @@ EOT;
             ->expects($this->once())
             ->method('openWriteStream')
             ->willReturn($stream);
-        // destination file does not exist yet: an empty stream, setup() creates a new document
-        $storage->method('openReadStreams')->willReturnCallback(function () {
-            yield 'path' => fopen('php://memory', 'r');
-        });
+        // destination file does not exist yet: setup() creates a new document
+        $storage->method('openReadStream')->willThrowException(new StorageException\NoFilesFound('file not found'));
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => [
@@ -528,8 +618,8 @@ EOT;
             ->willReturn($streamw);
         $storage
             ->expects($this->once())
-            ->method('openReadStreams')
-            ->willReturnCallback(function () use ($streamr) { yield 'path' => $streamr; });
+            ->method('openReadStream')
+            ->willReturn($streamr);
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => [
@@ -577,8 +667,8 @@ EOT;
             ->willReturn($streamw);
         $storage
             ->expects($this->once())
-            ->method('openReadStreams')
-            ->willReturnCallback(function () use ($streamr) { yield 'path' => $streamr; });
+            ->method('openReadStream')
+            ->willReturn($streamr);
 
         $xml = new Xml('foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $storage, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => [
