@@ -1,3 +1,10 @@
+## 3.0.0-beta4
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Mon Dec 21 15:45:00 CEST 2026
+
+### Bugfix
+* Pdo-Endpoint: bugfix in getOne()
+
 ## 3.0.0-beta3
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sun Dec 19 22:45:00 CEST 2026
