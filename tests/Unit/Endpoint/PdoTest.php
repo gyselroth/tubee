@@ -61,50 +61,6 @@ class PdoTest extends TestCase
         $pdo->getOne(['foo' => 'bar']);
     }
 
-    /**
-     * Statement which behaves like pdo_sqlsrv with a forward-only cursor:
-     * fetch() returns the rows, then false once, and throws on any further call.
-     */
-    private function createSqlSrvStatement(array $rows): \PDOStatement
-    {
-        $statement = $this->createMock(\PDOStatement::class);
-        $exhausted = false;
-
-        $statement->method('fetch')->willReturnCallback(static function () use (&$rows, &$exhausted) {
-            if ($exhausted) {
-                throw new \PDOException('SQLSTATE[IMSSP]: There are no more rows in the active result set.  Since this result set is not scrollable, no more data may be retrieved.');
-            }
-
-            if ($rows === []) {
-                $exhausted = true;
-
-                return false;
-            }
-
-            return array_shift($rows);
-        });
-
-        return $statement;
-    }
-
-    private function createGetOneEndpoint(\PDOStatement $statement): Pdo
-    {
-        $wrapper = $this->createMock(PdoWrapper::class);
-        $wrapper->expects($this->once())
-            ->method('prepareValues')
-            ->with('SELECT * FROM foobar WHERE (SchoolId= ? AND PersonId= ?)', ['2190', '4014437'])
-            ->willReturn($statement);
-
-        $pdo = $this->getMockBuilder(Pdo::class)
-            ->setConstructorArgs(['foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $wrapper, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class)])
-            ->onlyMethods(['getFilterOne', 'build'])
-            ->getMock();
-
-        $pdo->method('getFilterOne')->willReturn(['SchoolId' => '2190', 'PersonId' => '4014437']);
-
-        return $pdo;
-    }
-
     public function testSetupDefaultSettings()
     {
         $wrapper = $this->createMock(PdoWrapper::class);
@@ -170,5 +126,49 @@ class PdoTest extends TestCase
         list($filter, $values) = $pdo->transformQuery($query);
         $this->assertSame($efilter, $filter);
         $this->assertSame($evalues, $values);
+    }
+
+    /**
+     * Statement which behaves like pdo_sqlsrv with a forward-only cursor:
+     * fetch() returns the rows, then false once, and throws on any further call.
+     */
+    private function createSqlSrvStatement(array $rows): \PDOStatement
+    {
+        $statement = $this->createMock(\PDOStatement::class);
+        $exhausted = false;
+
+        $statement->method('fetch')->willReturnCallback(static function () use (&$rows, &$exhausted) {
+            if ($exhausted) {
+                throw new \PDOException('SQLSTATE[IMSSP]: There are no more rows in the active result set.  Since this result set is not scrollable, no more data may be retrieved.');
+            }
+
+            if ($rows === []) {
+                $exhausted = true;
+
+                return false;
+            }
+
+            return array_shift($rows);
+        });
+
+        return $statement;
+    }
+
+    private function createGetOneEndpoint(\PDOStatement $statement): Pdo
+    {
+        $wrapper = $this->createMock(PdoWrapper::class);
+        $wrapper->expects($this->once())
+            ->method('prepareValues')
+            ->with('SELECT * FROM foobar WHERE (SchoolId= ? AND PersonId= ?)', ['2190', '4014437'])
+            ->willReturn($statement);
+
+        $pdo = $this->getMockBuilder(Pdo::class)
+            ->setConstructorArgs(['foo', EndpointInterface::TYPE_DESTINATION, 'foobar', $wrapper, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class)])
+            ->onlyMethods(['getFilterOne', 'build'])
+            ->getMock();
+
+        $pdo->method('getFilterOne')->willReturn(['SchoolId' => '2190', 'PersonId' => '4014437']);
+
+        return $pdo;
     }
 }
