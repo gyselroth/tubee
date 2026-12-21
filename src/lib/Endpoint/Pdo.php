@@ -107,13 +107,17 @@ class Pdo extends AbstractSqlDatabase
         $sql = 'SELECT * FROM '.$this->table.' WHERE '.$filter;
         $result = $this->socket->prepareValues($sql, $values);
         $row = $result->fetch(\PDO::FETCH_ASSOC);
-        $seccond = $result->fetch(\PDO::FETCH_ASSOC);
 
-        if ($seccond !== false) {
-            throw new Exception\ObjectMultipleFound('found more than one object with filter '.$filter);
-        }
+        // Check "not found" before fetching again: pdo_sqlsrv (forward-only cursor)
+        // throws IMSSP when fetch() is called after it already returned false.
         if ($row === false) {
             throw new Exception\ObjectNotFound('no object found with filter '.$filter);
+        }
+
+        $second = $result->fetch(\PDO::FETCH_ASSOC);
+
+        if ($second !== false) {
+            throw new Exception\ObjectMultipleFound('found more than one object with filter '.$filter);
         }
 
         return $this->build($row, $query);
