@@ -1,3 +1,15 @@
+## 3.0.0
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Tue Dec 22 23:45:00 CEST 2026
+
+### Feature
+* PHP Update 8.3
+* Updated various packages
+* Replaced helmich/mongomock with own MongoDB for Unit test
+* Updated various unit tests
+* Updated Dockerfiles to new php version
+* Replaced dreamscapes with micro-auth ldap wrapper
+
 ## 3.0.0-beta6
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Tue Dec 22 21:00:00 CEST 2026
