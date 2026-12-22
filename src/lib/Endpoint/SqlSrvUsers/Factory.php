@@ -25,7 +25,7 @@ class Factory
     public static function build(array $resource, CollectionInterface $collection, WorkflowFactory $workflow, LoggerInterface $logger): EndpointInterface
     {
         $options = $resource['data']['resource'];
-        $wrapper = new Wrapper($options['host'], $logger, $options['dbname'], $options['username'], $options['password'], $options['port'], (bool) $options['trustServerCertificate'] ?? false);
+        $wrapper = new Wrapper($options['host'], $logger, $options['dbname'], $options['username'], $options['password'], $options['port'], (bool) ($options['trustServerCertificate'] ?? false));
 
         return new SqlSrvUsersEndpoint($resource['name'], $resource['data']['type'], $wrapper, $collection, $workflow, $logger, $resource);
     }
