@@ -4692,6 +4692,11 @@ components:
                       description: Specifies the port number to attempt to connect to the MSSQL server.
                       type: integer
                       default: 1433
+                    trustServerCertificate:
+                      description: Specify whether the server certificate should always be trusted.
+                      type: boolean
+                      nullable: true
+                      default: false
                 options:
                   type: object
                   default:

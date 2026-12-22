@@ -3869,6 +3869,9 @@ definitions:
                   port:
                     description: "Specifies the port number to attempt to connect to the MSSQL server."
                     type: integer
+                  trustServerCertificate:
+                    description: "Specify whether the server certificate should be trusted."
+                    type: boolean
                 options:
                   type: object
                   default:
