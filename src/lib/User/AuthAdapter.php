@@ -46,13 +46,13 @@ class AuthAdapter extends AbstractBasic
     /**
      * Auth.
      */
-    public function plainAuth(string $username, string $password): ?array
+    public function plainAuth(string $username, #[\SensitiveParameter] string $password): ?array
     {
         $result = $this->user_factory->getOne($username);
 
         if (null === $result) {
             $this->logger->info('found no user named ['.$username.'] in database', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return null;
@@ -60,7 +60,7 @@ class AuthAdapter extends AbstractBasic
 
         if (!$result->validatePassword($password)) {
             $this->logger->info('failed match given password for ['.$username.'] with stored hash in database', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return null;

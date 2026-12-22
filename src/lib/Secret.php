@@ -52,7 +52,7 @@ class Secret extends AbstractResource implements SecretInterface
             'kind' => 'Secret',
             'namespace' => $this->namespace->getName(),
             'data' => $this->getData(),
-       ];
+        ];
 
         return AttributeResolver::resolve($request, $this, $resource);
     }

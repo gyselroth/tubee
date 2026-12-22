@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -56,7 +55,7 @@ class Pdo extends AbstractSqlDatabase
             return (int) $result->fetch(\PDO::FETCH_ASSOC)['count'];
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to count number of objects from endpoint', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -67,7 +66,7 @@ class Pdo extends AbstractSqlDatabase
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         list($filter, $values) = $this->transformQuery($query);
         $this->logGetAll($filter);
@@ -82,7 +81,7 @@ class Pdo extends AbstractSqlDatabase
             $result = $this->socket->prepareValues($sql, $values);
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to fetch resources from endpoint', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -108,13 +107,17 @@ class Pdo extends AbstractSqlDatabase
         $sql = 'SELECT * FROM '.$this->table.' WHERE '.$filter;
         $result = $this->socket->prepareValues($sql, $values);
         $row = $result->fetch(\PDO::FETCH_ASSOC);
-        $seccond = $result->fetch(\PDO::FETCH_ASSOC);
 
-        if ($seccond !== false) {
-            throw new Exception\ObjectMultipleFound('found more than one object with filter '.$filter);
-        }
+        // Check "not found" before fetching again: pdo_sqlsrv (forward-only cursor)
+        // throws IMSSP when fetch() is called after it already returned false.
         if ($row === false) {
             throw new Exception\ObjectNotFound('no object found with filter '.$filter);
+        }
+
+        $second = $result->fetch(\PDO::FETCH_ASSOC);
+
+        if ($second !== false) {
+            throw new Exception\ObjectMultipleFound('found more than one object with filter '.$filter);
         }
 
         return $this->build($row, $query);

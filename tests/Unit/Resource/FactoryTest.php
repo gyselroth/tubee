@@ -13,38 +13,29 @@ namespace Tubee\Testsuite\Unit\Resource;
 
 use Cache\Adapter\Void\VoidCachePool;
 use Garden\Schema\ValidationException;
-use Helmich\MongoMock\MockDatabase;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Tubee\Resource\Factory;
 
 class FactoryTest extends TestCase
 {
-    protected $db;
     protected $factory;
 
-    public function setUp()
+    public function setUp(): void
     {
-        $this->db = new MockDatabase('foobar', [
-            'typeMap' => [
-                'root' => 'array',
-                'document' => 'array',
-                'array' => 'array',
-            ],
-        ]);
-
         $this->factory = new Factory($this->createMock(LoggerInterface::class), new VoidCachePool());
     }
 
     public function testGetSchema()
     {
+        // only checks that the schema can be loaded without an exception
+        $this->expectNotToPerformAssertions();
         $this->factory->getSchema('Namespace');
     }
 
     public function testGetInvalidSchema()
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->factory->getSchema('foo');
     }
 

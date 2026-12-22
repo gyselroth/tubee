@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Log\LoggerInterface;
@@ -196,7 +195,7 @@ class Mattermost extends AbstractRest
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $query = $this->transformQuery($query);
         $this->logGetAll($query);
@@ -399,7 +398,7 @@ class Mattermost extends AbstractRest
                     $uri = $this->client->getConfig('base_uri').'/'.$this->getResourceId($object, $endpoint_object).'/members/'.$member[self::USER_ATTR];
 
                     $this->logger->debug('remove user [{user}] from team [{team}]', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                         'user' => $member[self::USER_ATTR],
                         'team' => $member['team_id'],
                     ]);
@@ -409,7 +408,7 @@ class Mattermost extends AbstractRest
                     }
                 } else {
                     $this->logger->warning('attribute ['.self::USER_ATTR.'] is not set. Skip user [{object}]', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                         'object' => $member,
                     ]);
                 }
@@ -428,7 +427,7 @@ class Mattermost extends AbstractRest
         $uri = $this->client->getConfig('base_uri').'/'.$this->getResourceId($object, $endpoint_object);
 
         $this->logger->info('disable mattermost object [{object}] on endpoint [{identifier}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'object' => $diff,
         ]);
@@ -485,7 +484,7 @@ class Mattermost extends AbstractRest
             $chunk = ['json' => $chunk];
 
             $this->logger->debug('batch request chunk [{chunk}] ', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'chunk' => $chunk,
             ]);
 
@@ -515,7 +514,7 @@ class Mattermost extends AbstractRest
         }
 
         $this->logger->debug('batch request part succeeded with http code [{status}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'status' => $response->getStatusCode(),
         ]);
 

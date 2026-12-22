@@ -30,7 +30,7 @@ $config
         'echo_tag_syntax' => true,
         'no_superfluous_elseif' => true,
         'no_superfluous_phpdoc_tags' => true,
-        'no_unneeded_curly_braces' => true,
+        'no_unneeded_braces' => true,
         'no_unneeded_final_method' => true,
         'no_unreachable_default_argument_value' => false,
         'no_useless_else' => true,

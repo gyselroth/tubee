@@ -62,7 +62,7 @@ abstract class AbstractFile extends AbstractEndpoint
     public function flush(bool $simulate = false): bool
     {
         $this->logger->info('flush file ['.$this->file.'] from endpoint ['.$this->name.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if ($simulate === true) {

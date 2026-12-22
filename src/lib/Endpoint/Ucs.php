@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use GuzzleHttp\Client;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -77,7 +75,7 @@ class Ucs extends AbstractEndpoint
 
         $url = $this->resource['data']['resource']['base_uri'].'/auth';
         $this->logger->debug('create ucs auth session from ['.$url.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $response = $this->client->post($url, [
@@ -185,13 +183,13 @@ class Ucs extends AbstractEndpoint
                 case AttributeMapInterface::ACTION_ADD:
                     $result[$attribute] = $update['value'];
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_REMOVE:
                     $result[$attribute] = '';
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown diff action '.$update['action'].' given');
+                    throw new \InvalidArgumentException('unknown diff action '.$update['action'].' given');
             }
         }
 
@@ -258,7 +256,7 @@ class Ucs extends AbstractEndpoint
         if (!empty($query)) {
             if ($this->filter_all !== null) {
                 $this->logger->warning('Tubee\Endpoint\Ucs does not support combining queries, ignore filter_all configuration for this request', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
             }
 
@@ -276,7 +274,7 @@ class Ucs extends AbstractEndpoint
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $url = $this->client->getConfig('base_uri').'/command/udm/query';
 
@@ -324,7 +322,7 @@ class Ucs extends AbstractEndpoint
         $result = $this->parse($this->client->post($url, $this->getRequestOptions($options)));
         $filtered = [];
 
-        //ucs can only do wildcard queries, it's required to manually filter the result
+        // ucs can only do wildcard queries, it's required to manually filter the result
         foreach ($result as $resource) {
             if (isset($resource[$query['objectProperty']]) && $resource[$query['objectProperty']] === $query['objectPropertyValue']) {
                 $filtered[] = $resource;
@@ -388,7 +386,7 @@ class Ucs extends AbstractEndpoint
         $data = json_decode($response->getBody()->getContents(), true);
 
         $this->logger->debug('request to ['.$this->client->getConfig('base_uri').'] ended with code ['.$response->getStatusCode().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if (!isset($data['result']) || !is_array($data['result'])) {
@@ -438,7 +436,7 @@ class Ucs extends AbstractEndpoint
         $url = $this->client->getConfig('base_uri').'/command/udm/move';
 
         $this->logger->info('found ucs object ['.$current_dn.'] but is not at the expected place ['.$container.'], move object using udm/move ['.$url.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if ($simulate === false) {
@@ -466,7 +464,7 @@ class Ucs extends AbstractEndpoint
     {
         $url = $this->client->getConfig('base_uri').'/command/udm/get';
         $this->logger->debug('fetch ucs object attributes from ['.$dn.'] on endpoint ['.$this->getIdentifier().'] using udm/get to ['.$url.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $result = $this->parse($this->client->post($url, $this->getRequestOptions([

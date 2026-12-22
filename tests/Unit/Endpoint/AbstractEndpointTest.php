@@ -104,7 +104,7 @@ class AbstractEndpointTest extends TestCase
 
         $mock->expects($this->any())
              ->method('getOne')
-             ->will($this->returnValue($this->createMock(EndpointObjectInterface::class)));
+             ->willReturn($this->createMock(EndpointObjectInterface::class));
         $this->assertTrue($mock->exists([]));
     }
 
@@ -116,7 +116,7 @@ class AbstractEndpointTest extends TestCase
 
         $mock->expects($this->any())
              ->method('getOne')
-             ->will($this->throwException(new Exception\ObjectMultipleFound()));
+             ->willThrowException(new Exception\ObjectMultipleFound());
         $this->assertTrue($mock->exists([]));
     }
 
@@ -128,7 +128,7 @@ class AbstractEndpointTest extends TestCase
 
         $mock->expects($this->any())
              ->method('getOne')
-             ->will($this->throwException(new Exception\ObjectNotFound()));
+             ->willThrowException(new Exception\ObjectNotFound());
         $this->assertFalse($mock->exists([]));
     }
 }

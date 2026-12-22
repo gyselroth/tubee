@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -174,7 +172,7 @@ class SqlSrvUsers extends AbstractEndpoint
             return (int) $this->socket->getQueryResult($result)[0]['count'];
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to count number of objects from endpoint', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -185,7 +183,7 @@ class SqlSrvUsers extends AbstractEndpoint
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         list($filter, $values) = $this->transformQuery($query);
         $this->logGetAll($filter);
@@ -200,7 +198,7 @@ class SqlSrvUsers extends AbstractEndpoint
             $result = $this->socket->prepareValues($sql, $values);
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to fetch resources from endpoint', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -276,7 +274,7 @@ class SqlSrvUsers extends AbstractEndpoint
             }
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to create new login user', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -293,7 +291,7 @@ class SqlSrvUsers extends AbstractEndpoint
                 }
             } catch (InvalidQuery $e) {
                 $this->logger->error('failed to create new sql user', [
-                    'class' => get_class($this),
+                    'class' => static::class,
                     'exception' => $e,
                 ]);
 
@@ -301,7 +299,7 @@ class SqlSrvUsers extends AbstractEndpoint
             }
         } else {
             $this->logger->info('no sql-user has been created', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         }
 
@@ -330,7 +328,7 @@ class SqlSrvUsers extends AbstractEndpoint
             return true;
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to delete object with query', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -424,7 +422,7 @@ class SqlSrvUsers extends AbstractEndpoint
                     break;
                 default:
                     $this->logger->error('unknown attribute [{attr}]', [
-                        'class' => get_class($this),
+                        'class' => static::class,
                         'attr' => $attr['attrib'],
                     ]);
 
@@ -470,7 +468,7 @@ class SqlSrvUsers extends AbstractEndpoint
     {
         if ($login_name === null) {
             $this->logger->error('no [{attr}] given while changing sql user', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'attr' => self::ATTRLOGINNAME,
             ]);
 
@@ -498,7 +496,7 @@ class SqlSrvUsers extends AbstractEndpoint
 
                 break;
             default:
-                throw new InvalidArgumentException('unknown diff action '.$action.' given');
+                throw new \InvalidArgumentException('unknown diff action '.$action.' given');
         }
 
         try {
@@ -507,7 +505,7 @@ class SqlSrvUsers extends AbstractEndpoint
             return $new_name;
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to modify sql user with query [{attr}]', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
                 'attr' => $query,
             ]);
@@ -520,7 +518,7 @@ class SqlSrvUsers extends AbstractEndpoint
     {
         if ($name === null) {
             $this->logger->error('no sql name is given while changing user roles', [
-                'class' => get_class($this),
+                'class' => static::class,
             ]);
 
             return;
@@ -550,7 +548,7 @@ class SqlSrvUsers extends AbstractEndpoint
 
                 break;
             default:
-                throw new InvalidArgumentException('unknown diff action '.$action.' given');
+                throw new \InvalidArgumentException('unknown diff action '.$action.' given');
         }
     }
 
@@ -573,7 +571,7 @@ class SqlSrvUsers extends AbstractEndpoint
 
                 break;
             default:
-                throw new InvalidArgumentException('unknown diff action '.$action.' given');
+                throw new \InvalidArgumentException('unknown diff action '.$action.' given');
         }
 
         try {
@@ -583,7 +581,7 @@ class SqlSrvUsers extends AbstractEndpoint
             $this->socket->query($query, $simulate);
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to modify login with query [{attr}]', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
                 'attr' => $query,
             ]);
@@ -642,7 +640,7 @@ class SqlSrvUsers extends AbstractEndpoint
             }
         } catch (InvalidQuery $e) {
             $this->logger->error('failed to get sql users for login', [
-                'class' => get_class($this),
+                'class' => static::class,
                 'exception' => $e,
             ]);
 
@@ -682,7 +680,7 @@ class SqlSrvUsers extends AbstractEndpoint
                 $this->socket->query($query, $simulate);
             } catch (InvalidQuery $e) {
                 $this->logger->error('failed to add user role', [
-                    'class' => get_class($this),
+                    'class' => static::class,
                     'exception' => $e,
                 ]);
 
@@ -706,7 +704,7 @@ class SqlSrvUsers extends AbstractEndpoint
                 $this->socket->query($query, $simulate);
             } catch (InvalidQuery $e) {
                 $this->logger->error('failed to remove user role', [
-                    'class' => get_class($this),
+                    'class' => static::class,
                     'exception' => $e,
                 ]);
 
@@ -734,7 +732,7 @@ class SqlSrvUsers extends AbstractEndpoint
     {
         if ($name === null) {
             $this->logger->error('no login name is given while disabling login', [
-                'class' => get_class($this),
+                'class' => static::class,
             ]);
         }
 
@@ -748,7 +746,7 @@ class SqlSrvUsers extends AbstractEndpoint
     {
         if ($name === null) {
             $this->logger->error('no login name is given while set default database', [
-                'class' => get_class($this),
+                'class' => static::class,
             ]);
         }
 
@@ -766,7 +764,7 @@ class SqlSrvUsers extends AbstractEndpoint
     {
         if ($name === null) {
             $this->logger->error('no login name is given while set default language', [
-                'class' => get_class($this),
+                'class' => static::class,
             ]);
         }
 
@@ -784,7 +782,7 @@ class SqlSrvUsers extends AbstractEndpoint
     {
         if ($name === null) {
             $this->logger->error('no login name is given while enabling login', [
-                'class' => get_class($this),
+                'class' => static::class,
             ]);
         }
 

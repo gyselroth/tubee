@@ -144,7 +144,7 @@ class CoreInstallation implements DeltaInterface
             ]);
         }
 
-        //remove logs after 14 days
+        // remove logs after 14 days
         $this->db->logs->createIndex(['changed' => 1], ['expireAfterSeconds' => 1209600]);
         $this->db->logs->createIndex(['data.level_name' => 1]);
         $this->db->logs->createIndex(['data.context.process' => 1, 'namespace' => 1, 'data.context.parent' => 1]);
@@ -154,7 +154,7 @@ class CoreInstallation implements DeltaInterface
         $this->db->logs->createIndex(['endpoint' => 1, 'collection' => 1, 'namespace' => 1]);
         $this->db->logs->createIndex(['data.context.object' => 1, 'collection' => 1, 'namespace' => 1]);
 
-        //remove taskscheduler jobs after 5 days
+        // remove taskscheduler jobs after 5 days
         $this->db->taskscheduler->createIndex(['created' => 1], ['expireAfterSeconds' => 432000]);
 
         return true;

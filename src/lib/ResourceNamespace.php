@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee;
 
-use Generator;
 use Psr\Http\Message\ServerRequestInterface;
 use Tubee\Collection\CollectionInterface;
 use Tubee\Collection\Factory as CollectionFactory;
@@ -106,7 +105,7 @@ class ResourceNamespace extends AbstractResource implements ResourceNamespaceInt
     /**
      * {@inheritdoc}
      */
-    public function getCollections(array $collections = [], ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getCollections(array $collections = [], ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         return $this->collection_factory->getAll($this, $collections, $offset, $limit, $sort);
     }

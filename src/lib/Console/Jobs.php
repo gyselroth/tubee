@@ -63,7 +63,7 @@ class Jobs
     public function __invoke(): bool
     {
         $this->logger->info('start taskscheduler queue listener', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $this->queue->process();

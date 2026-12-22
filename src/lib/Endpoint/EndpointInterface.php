@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\EndpointObject\EndpointObjectInterface;
 use Tubee\Resource\ResourceInterface;
@@ -22,11 +21,11 @@ interface EndpointInterface extends ResourceInterface
     /**
      * Types.
      */
-    const TYPE_SOURCE = 'source';
-    const TYPE_DESTINATION = 'destination';
-    const TYPE_BROWSE = 'browse';
-    const TYPE_BIDIRECTIONAL = 'bidirectional';
-    const VALID_TYPES = [
+    public const TYPE_SOURCE = 'source';
+    public const TYPE_DESTINATION = 'destination';
+    public const TYPE_BROWSE = 'browse';
+    public const TYPE_BIDIRECTIONAL = 'bidirectional';
+    public const VALID_TYPES = [
         self::TYPE_SOURCE,
         self::TYPE_DESTINATION,
         self::TYPE_BROWSE,
@@ -36,7 +35,7 @@ interface EndpointInterface extends ResourceInterface
     /**
      * Endpoint class map.
      */
-    const ENDPOINT_MAP = [
+    public const ENDPOINT_MAP = [
         Ldap::KIND => Ldap::class,
         Pdo::KIND => Pdo::class,
         OdataRest::KIND => OdataRest::class,
@@ -87,7 +86,7 @@ interface EndpointInterface extends ResourceInterface
     /**
      * Get workflows.
      */
-    public function getWorkflows(array $workflows = [], ?int $offset = null, ?int $limit = null): Generator;
+    public function getWorkflows(array $workflows = [], ?int $offset = null, ?int $limit = null): \Generator;
 
     /**
      * Get object from endpoint.
@@ -139,7 +138,7 @@ interface EndpointInterface extends ResourceInterface
     /**
      * Read endpoint.
      */
-    public function getAll(?array $query = null): Generator;
+    public function getAll(?array $query = null): \Generator;
 
     /**
      * Transform mongodb like query into endpoints native query language.

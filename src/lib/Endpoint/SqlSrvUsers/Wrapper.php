@@ -58,6 +58,13 @@ class Wrapper
     protected $port = 1433;
 
     /**
+     * Trust server certificate.
+     *
+     * @var bool
+     */
+    protected $trustServerCertificate = false;
+
+    /**
      * Resource.
      *
      * @var resource
@@ -74,7 +81,7 @@ class Wrapper
     /**
      * construct.
      */
-    public function __construct(string $host, LoggerInterface $logger, string $dbname = null, ?string $username = null, ?string $passwd = null, int $port = 1433)
+    public function __construct(string $host, LoggerInterface $logger, ?string $dbname = null, ?string $username = null, ?string $passwd = null, int $port = 1433, bool $trustServerCertificate = false)
     {
         $this->logger = $logger;
         $this->host = $host;
@@ -82,6 +89,7 @@ class Wrapper
         $this->passwd = $passwd;
         $this->dbname = $dbname;
         $this->port = $port;
+        $this->trustServerCertificate = $trustServerCertificate;
     }
 
     /**
@@ -90,10 +98,10 @@ class Wrapper
     public function initialize(): Wrapper
     {
         $this->logger->debug('connect to sql server ['.$this->host.'] and use table ['.$this->dbname.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
-        $this->resource = sqlsrv_connect($this->host.', '.$this->port, ['Database' => $this->dbname ?? '', 'UID' => $this->username ?? '', 'PWD' => $this->passwd ?? '']);
+        $this->resource = sqlsrv_connect($this->host.', '.$this->port, ['Database' => $this->dbname ?? '', 'UID' => $this->username ?? '', 'PWD' => $this->passwd ?? '', 'TrustServerCertificate' => $this->trustServerCertificate]);
 
         if ($this->resource === false) {
             throw new Exception\InvalidQuery('failed to connect to sql server ['.$this->host.'] with error '.sqlsrv_errors()[0]['message']);
@@ -112,7 +120,7 @@ class Wrapper
     public function beginTransaction(): void
     {
         $this->logger->debug('begin transaction on host ['.$this->host.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if (sqlsrv_begin_transaction($this->resource) === false) {
@@ -123,7 +131,7 @@ class Wrapper
     public function commit(): void
     {
         $this->logger->debug('commit transaction on host ['.$this->host.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         sqlsrv_commit($this->resource);
@@ -135,7 +143,7 @@ class Wrapper
     public function query(string $query, bool $simulate): void
     {
         $this->logger->debug('execute sqlsrv query ['.$query.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if (!$simulate) {
@@ -153,7 +161,7 @@ class Wrapper
     public function prepareValues(string $query, array $values)
     {
         $this->logger->debug('prepare and execute sqlsrv query ['.$query.'] with values [{values}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'values' => $values,
         ]);
 
@@ -187,7 +195,7 @@ class Wrapper
         $sql = "EXEC sp_msforeachdb 'USE [?] $query";
 
         $this->logger->debug('execute sqlsrv query on all databases ['.$sql.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if (!$simulate) {

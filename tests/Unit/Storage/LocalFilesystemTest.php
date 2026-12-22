@@ -20,7 +20,7 @@ class LocalFilesystemTest extends TestCase
 {
     protected $storage;
 
-    public function setUp()
+    public function setUp(): void
     {
         file_put_contents(__DIR__.'/Mock/bar.csv', 'bar;bar');
         file_put_contents(__DIR__.'/Mock/foo.csv', 'foo;foo');
@@ -60,6 +60,10 @@ class LocalFilesystemTest extends TestCase
 
     public function testOpenWriteStreamFailed()
     {
+        if (function_exists('posix_geteuid') && 0 === posix_geteuid()) {
+            $this->markTestSkipped('root ignores directory permissions, run the tests as unprivileged user');
+        }
+
         $path = '/tmp/'.uniqid();
         mkdir($path, 0550);
         $this->expectException(Exception\OpenStreamFailed::class);

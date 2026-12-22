@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Log\LoggerInterface;
@@ -67,11 +66,11 @@ class MicrosoftGraph extends OdataRest
             }
 
             return QueryTransformer::transform([
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ]);
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ]);
         }
 
         return null;
@@ -80,7 +79,7 @@ class MicrosoftGraph extends OdataRest
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $options = [];
         $query = $this->transformQuery($query);
@@ -264,7 +263,7 @@ class MicrosoftGraph extends OdataRest
         foreach (['members', 'owners'] as $type) {
             if (!isset($diff[$type])) {
                 $this->logger->info('attribute [{attribute}] not in diff (no update required), skip group member batching', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'attribute' => $type,
                 ]);
 
@@ -287,7 +286,7 @@ class MicrosoftGraph extends OdataRest
                     'body' => [
                         '@odata.id' => self::API_ENDPOINT.'/directoryObjects/'.$member,
                     ],
-                     'headers' => [
+                    'headers' => [
                         'Content-Type' => 'application/json',
                     ],
                 ];
@@ -335,7 +334,7 @@ class MicrosoftGraph extends OdataRest
             $chunk = ['requests' => $chunk];
 
             $this->logger->debug('batch request chunk [{chunk}] ', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'chunk' => $chunk,
             ]);
 
@@ -364,7 +363,7 @@ class MicrosoftGraph extends OdataRest
 
         foreach ($data['responses'] as $result) {
             $this->logger->debug('validate batch request id [{id}]', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'id' => $result['id'],
             ]);
 
@@ -373,7 +372,7 @@ class MicrosoftGraph extends OdataRest
             }
 
             $this->logger->debug('batch request part [{request}] succeeded with http code [{status}]', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'request' => $result['id'] ?? null,
                 'status' => $result['status'] ?? null,
             ]);
@@ -406,7 +405,7 @@ class MicrosoftGraph extends OdataRest
         ];
 
         $this->logger->debug('fetch group members from batch request [{requests}]', [
-            'class' => get_class($this),
+            'class' => static::class,
             'requests' => $requests,
         ]);
 
@@ -434,13 +433,13 @@ class MicrosoftGraph extends OdataRest
                         $set[$id] = array_merge($set[$id], array_column($response[$this->container], 'id'));
                     }
 
-                break;
+                    break;
                 case 'team':
                     if ($response['status'] === 200) {
                         $set['resourceProvisioningOptions'][] = 'Team';
                     }
 
-                break;
+                    break;
             }
         }
 

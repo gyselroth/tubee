@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\User;
 
-use InvalidArgumentException;
-
 class Validator
 {
     /**
@@ -21,7 +19,7 @@ class Validator
     public static function validatePolicy(array $resource, string $policy): array
     {
         if (!preg_match($policy, $resource['data']['password'])) {
-            throw new InvalidArgumentException('password does not match password policy '.$policy);
+            throw new \InvalidArgumentException('password does not match password policy '.$policy);
         }
 
         return $resource;

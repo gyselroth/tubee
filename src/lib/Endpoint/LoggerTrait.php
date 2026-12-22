@@ -19,7 +19,7 @@ trait LoggerTrait
     protected function logGetAll($query): void
     {
         $this->logger->debug('find all resources from endpoint [{identifier}] with query [{query}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'query' => $query,
         ]);
@@ -31,7 +31,7 @@ trait LoggerTrait
     protected function logGetOne($query): void
     {
         $this->logger->debug('find one resource from endpoint [{identifier}] with query [{query}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'query' => $query,
         ]);
@@ -43,7 +43,7 @@ trait LoggerTrait
     protected function logCreate($record): void
     {
         $this->logger->debug('create new resource on endpoint [{identifier}] from record [{record}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'record' => $record,
         ]);
@@ -55,7 +55,7 @@ trait LoggerTrait
     protected function logChange($resource, $record): void
     {
         $this->logger->debug('change resource [{resource}] on endpoint [{identifier}] from update [{record}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'resource' => $resource,
             'record' => $record,
@@ -68,7 +68,7 @@ trait LoggerTrait
     protected function logDelete($resource): void
     {
         $this->logger->debug('delete resource [{resource}] from endpoint [{identifier}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
         ]);
     }

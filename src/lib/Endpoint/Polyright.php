@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Jenssegers\ImageHash\ImageHash;
@@ -117,7 +116,7 @@ class Polyright extends AbstractRest
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $query = $this->transformQuery($query);
         $this->logGetAll($query);
@@ -208,7 +207,7 @@ class Polyright extends AbstractRest
                 if ($endpoint_object->getData()['status'] === 'Archived') {
                     $this->logger->debug('object on endpoint [{identifier}] is already up2date', [
                         'identifier' => $this->getIdentifier(),
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
                 } else {
                     $this->archive($diff, $object, $endpoint_object, $simulate);
@@ -221,7 +220,7 @@ class Polyright extends AbstractRest
                 if ($diff === [] && $photoAttr === []) {
                     $this->logger->debug('object on endpoint [{identifier}] is already up2date', [
                         'identifier' => $this->getIdentifier(),
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     return null;
@@ -253,7 +252,7 @@ class Polyright extends AbstractRest
         $uri = $this->client->getConfig('base_uri').'/'.$this->getResourceId($object, $endpoint_object).'/archive';
 
         $this->logger->info('archive polyright object [{object}] on endpoint [{identifier}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'object' => $diff,
         ]);
@@ -268,7 +267,7 @@ class Polyright extends AbstractRest
         $uri = $this->client->getConfig('base_uri').'/'.$this->getResourceId($object, $endpoint_object).'/unarchive';
 
         $this->logger->info('unarchive polyright object [{object}] on endpoint [{identifier}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'object' => $diff,
         ]);
@@ -335,10 +334,10 @@ class Polyright extends AbstractRest
             if ($value instanceof Binary || $this->isBase64Image($value)) {
                 $this->logger->debug('there is a photo attribute [{attr}]', [
                     'attr' => $attr,
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
-                if (!($value instanceof Binary)) {
+                if (!$value instanceof Binary) {
                     $photoAttr = new Binary(base64_decode($value, true), Binary::TYPE_GENERIC);
                 } else {
                     $photoAttr = $value;
@@ -364,7 +363,7 @@ class Polyright extends AbstractRest
         $uri = $this->client->getConfig('base_uri').'/'.$resourceId.'/photo';
 
         $this->logger->debug('compare photo for resource [{resource}] on endpoint [{identifier}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'resource' => $uri,
         ]);
@@ -372,7 +371,7 @@ class Polyright extends AbstractRest
         $result = $this->client->get($uri);
 
         $this->logger->debug('request to ['.$uri.'] ended with code ['.$result->getStatusCode().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if ($result->getStatusCode() !== 200) {
@@ -386,7 +385,7 @@ class Polyright extends AbstractRest
         if ($this->hasher->distance($endpointPhotoHash, $sourcePhotoHash) < 5) {
             $this->logger->debug('photos are similar - do not upload new photo to endpoint [{identifier}]', [
                 'identifier' => $this->getIdentifier(),
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return true;
@@ -394,7 +393,7 @@ class Polyright extends AbstractRest
 
         $this->logger->debug('there is a new photo - upload new photo to endpoint [{identifier}]', [
             'identifier' => $this->getIdentifier(),
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return false;
@@ -405,7 +404,7 @@ class Polyright extends AbstractRest
         $uri = $this->client->getConfig('base_uri').'/'.$resourceId.'/photo';
 
         $this->logger->debug('upload photo for resource [{resource}] on endpoint [{identifier}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'identifier' => $this->getIdentifier(),
             'resource' => $uri,
         ]);
@@ -427,9 +426,9 @@ class Polyright extends AbstractRest
         }
 
         if (
-            str_starts_with($string, '/9j/') ||     // JPEG
-            str_starts_with($string, 'iVBORw0KGgo') || // PNG
-            str_starts_with($string, 'R0lGOD')      // GIF
+            str_starts_with($string, '/9j/')     // JPEG
+            || str_starts_with($string, 'iVBORw0KGgo') // PNG
+            || str_starts_with($string, 'R0lGOD')      // GIF
         ) {
             $data = base64_decode($string, true);
 

@@ -63,7 +63,7 @@ class Factory
         return function (callable $handler) use ($resource, &$token, $logger) {
             return function (
                 RequestInterface $request,
-                array $options
+                array $options,
             ) use ($handler, $resource, &$token, $logger) {
                 $request = $request->withHeader('Authorization', "Bearer {$token}");
 

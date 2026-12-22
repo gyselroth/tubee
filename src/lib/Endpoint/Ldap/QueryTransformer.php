@@ -42,7 +42,7 @@ class QueryTransformer
 
                     $result .= $part.')';
 
-                break;
+                    break;
                 case '$or':
                     $part = '(|';
                     foreach ($value as $sub) {
@@ -51,7 +51,7 @@ class QueryTransformer
 
                     $result .= $part.')';
 
-                break;
+                    break;
                 default:
                     $part = '';
 
@@ -65,19 +65,19 @@ class QueryTransformer
                                 case '$gt':
                                     $part .= '('.$key.'>'.$a.')';
 
-                                break;
+                                    break;
                                 case '$lt':
                                     $part .= '('.$key.'<'.$a.')';
 
-                                break;
+                                    break;
                                 case '$lte':
                                     $part .= '('.$key.'<='.$a.')';
 
-                                break;
+                                    break;
                                 case '$gte':
                                     $part .= '('.$key.'>='.$a.')';
 
-                                break;
+                                    break;
                             }
                         }
 
@@ -90,7 +90,7 @@ class QueryTransformer
                         $simple .= '('.$key.'='.$value.')';
                     }
 
-                break;
+                    break;
             }
         }
 

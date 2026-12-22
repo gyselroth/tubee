@@ -38,7 +38,7 @@ class ImportWorkflow extends Workflow
         $attributes = Helper::associativeArrayToPath($attributes);
         $map = $this->attribute_map->map($attributes, $process->getTimestamp());
         $this->logger->info('mapped object attributes [{map}] for cleanup', [
-            'category' => get_class($this),
+            'category' => static::class,
             'map' => array_keys($map),
         ]);
 
@@ -46,7 +46,7 @@ class ImportWorkflow extends Workflow
             case WorkflowInterface::ENSURE_ABSENT:
                 return $this->endpoint->getCollection()->deleteObject($object->getId(), $simulate);
 
-            break;
+                break;
             default:
             case WorkflowInterface::ENSURE_LAST:
                 $resource = Map::map($this->attribute_map, $map, ['data' => $object->getData()]);
@@ -62,7 +62,7 @@ class ImportWorkflow extends Workflow
 
                 return true;
 
-            break;
+                break;
         }
 
         return false;
@@ -100,7 +100,7 @@ class ImportWorkflow extends Workflow
         $map = $this->attribute_map->map($attributes, $process->getTimestamp());
 
         $this->logger->info('mapped object attributes [{map}] for cleanup', [
-            'category' => get_class($this),
+            'category' => static::class,
             'map' => array_keys($map),
         ]);
 
@@ -133,7 +133,7 @@ class ImportWorkflow extends Workflow
 
         $map = $this->attribute_map->map($object, $process->getTimestamp());
         $this->logger->info('mapped object attributes [{map}] for import', [
-            'category' => get_class($this),
+            'category' => static::class,
             'map' => array_keys($map),
         ]);
 
@@ -141,11 +141,11 @@ class ImportWorkflow extends Workflow
 
         if ($exists === null) {
             $this->logger->info('found no existing data object for given import attributes', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         } else {
             $this->logger->info('identified existing data object ['.$exists->getId().'] for import', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         }
 
@@ -163,7 +163,7 @@ class ImportWorkflow extends Workflow
 
                 return true;
 
-            break;
+                break;
             case WorkflowInterface::ENSURE_EXISTS:
                 $endpoint = [
                     'name' => $this->endpoint->getName(),
@@ -184,7 +184,7 @@ class ImportWorkflow extends Workflow
 
                 return true;
 
-            break;
+                break;
             default:
             case WorkflowInterface::ENSURE_LAST:
                 $mapped = Map::map($this->attribute_map, $map, ['data' => $exists->getData()]);
@@ -208,7 +208,7 @@ class ImportWorkflow extends Workflow
                 if (isset($exist_ep[$this->endpoint->getName()])
                     && $exist_ep[$this->endpoint->getName()]['last_sync']->toDateTime() >= $process->getTimestamp()->toDateTime()) {
                     $this->logger->warning('source object with given import filter is not unique (multiple data objects found), skip update resource', [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
                     return true;
@@ -218,7 +218,7 @@ class ImportWorkflow extends Workflow
 
                 return true;
 
-            break;
+                break;
         }
 
         return false;
@@ -232,7 +232,7 @@ class ImportWorkflow extends Workflow
         foreach ($this->attribute_map->getMap() as $definition) {
             if ($definition['skip'] === true) {
                 $this->logger->debug('do not store attribute ['.$definition['name'].']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 unset($data[$definition['name']]);
@@ -248,7 +248,7 @@ class ImportWorkflow extends Workflow
     protected function importRelations(DataObjectInterface $object, array $data, bool $simulate, array $endpoint = []): bool
     {
         $this->logger->debug('find relationships to be imported for object ['.$object->getId().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         foreach ($this->attribute_map->getMap() as $definition) {
@@ -258,14 +258,14 @@ class ImportWorkflow extends Workflow
 
             if (!isset($data[$definition['name']])) {
                 $this->logger->debug('relation attribute ['.$definition['map']['collection'].':'.$definition['map']['to'].'] not found in mapped data object', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 continue;
             }
 
             $this->logger->debug('find related object from ['.$object->getId().'] to ['.$definition['map']['collection'].':'.$definition['map']['to'].'] => [{value}]', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'value' => $data[$definition['name']],
             ]);
 
@@ -284,7 +284,7 @@ class ImportWorkflow extends Workflow
 
             foreach ($relatives as $relative) {
                 $this->logger->debug('ensure relation state ['.$definition['map']['ensure'].'] for relation to ['.$relative->getId().']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 switch ($definition['map']['ensure']) {
@@ -301,7 +301,7 @@ class ImportWorkflow extends Workflow
 
                         $object->createOrUpdateRelation($relative, $identifiers, $context, $simulate, $list);
 
-                    break;
+                        break;
                     default:
                 }
             }

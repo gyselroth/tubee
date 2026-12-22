@@ -39,7 +39,7 @@ class ExportWorkflow extends Workflow
             $map = $this->attribute_map->map($attributes, $process->getTimestamp());
 
             $this->logger->info('mapped object attributes [{map}] for write', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'map' => array_keys($map),
             ]);
 
@@ -53,7 +53,7 @@ class ExportWorkflow extends Workflow
 
             if ($exists === null && $this->ensure === WorkflowInterface::ENSURE_ABSENT) {
                 $this->logger->info('skip object which is already absent from endpoint ['.$this->endpoint->getIdentifier().']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                 ]);
 
                 return true;
@@ -71,12 +71,12 @@ class ExportWorkflow extends Workflow
                     $result = $this->ensureAbsent($object, $exists, $map, $simulate);
                     $exists = false;
 
-                break;
+                    break;
                 case WorkflowInterface::ENSURE_EXISTS:
                     $result = $this->ensureExists($object, $map, $process->getTimestamp(), $simulate);
                     $exists = true;
 
-                break;
+                    break;
                 default:
                 case WorkflowInterface::ENSURE_LAST:
                     $result = $this->ensureLast($object, $exists, $map, $process->getTimestamp(), $simulate);
@@ -106,29 +106,29 @@ class ExportWorkflow extends Workflow
     protected function ensureLast(DataObjectInterface $object, EndpointObjectInterface $exists, array $map, UTCDateTimeInterface $ts, bool $simulate = false): ?string
     {
         $this->logger->info('change object on endpoint ['.$this->endpoint->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $diff = $this->attribute_map->getDiff($map, $exists->getData());
 
         if (count($diff) > 0) {
             $this->logger->info('update object on endpoint ['.$this->endpoint->getIdentifier().'] with attributes [{attributes}]', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'attributes' => $diff,
             ]);
 
             $diff = $this->endpoint->getDiff($this->attribute_map, $diff);
 
             $this->logger->debug('execute diff [{diff}] on endpoint ['.$this->endpoint->getIdentifier().']', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'diff' => $diff,
             ]);
 
             return $this->endpoint->change($this->attribute_map, $diff, $map, $exists, $simulate);
         }
         $this->logger->debug('object on endpoint ['.$this->endpoint->getIdentifier().'] is already up2date', [
-                'category' => get_class($this),
-            ]);
+            'category' => static::class,
+        ]);
 
         if (isset($exists->getData()[$this->endpoint->getResourceIdentifier()])) {
             return $exists->getData()[$this->endpoint->getResourceIdentifier()];
@@ -143,7 +143,7 @@ class ExportWorkflow extends Workflow
     protected function ensureExists(DataObjectInterface $object, array $map, UTCDateTimeInterface $ts, bool $simulate = false): ?string
     {
         $this->logger->info('create new object {object} on endpoint ['.$this->endpoint->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return $this->endpoint->create($this->attribute_map, $map, $simulate);
@@ -155,7 +155,7 @@ class ExportWorkflow extends Workflow
     protected function ensureAbsent(DataObjectInterface $object, EndpointObjectInterface $exists, array $map, bool $simulate = false): ?string
     {
         $this->logger->info('delete existing object from endpoint ['.$this->endpoint->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $this->endpoint->delete($this->attribute_map, $map, $exists, $simulate);
@@ -176,7 +176,7 @@ class ExportWorkflow extends Workflow
             $exists = $this->endpoint->getOne($map, $this->attribute_map->getAttributes());
 
             $this->logger->debug('found existing object {object} on destination endpoint with provided filter_one', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'resource' => json_encode($exists->getData()),
             ]);
 
@@ -185,12 +185,12 @@ class ExportWorkflow extends Workflow
             throw $e;
         } catch (EndpointException\ObjectNotFound $e) {
             $this->logger->debug('object does not exists yet on destination endpoint', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'exception' => $e,
             ]);
         } catch (EndpointException\AttributeNotResolvable $e) {
             $this->logger->debug('object filter can not be resolved, leading to non existing object', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'exception' => $e,
             ]);
         }
