@@ -1,3 +1,10 @@
+## 3.0.0-beta5
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Tue Dec 22 20:00:00 CEST 2026
+
+### Bugfix
+* SqlSrvUsersEndpoint: enabled trustServerCertificate option for sqlsrv_connect
+
 ## 3.0.0-beta4
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Mon Dec 21 15:45:00 CEST 2026

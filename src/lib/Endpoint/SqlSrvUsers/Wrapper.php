@@ -58,6 +58,13 @@ class Wrapper
     protected $port = 1433;
 
     /**
+     * Trust server certificate.
+     *
+     * @var bool
+     */
+    protected $trustServerCertificate = false;
+
+    /**
      * Resource.
      *
      * @var resource
@@ -74,7 +81,7 @@ class Wrapper
     /**
      * construct.
      */
-    public function __construct(string $host, LoggerInterface $logger, ?string $dbname = null, ?string $username = null, ?string $passwd = null, int $port = 1433)
+    public function __construct(string $host, LoggerInterface $logger, ?string $dbname = null, ?string $username = null, ?string $passwd = null, int $port = 1433, bool $trustServerCertificate = false)
     {
         $this->logger = $logger;
         $this->host = $host;
@@ -82,6 +89,7 @@ class Wrapper
         $this->passwd = $passwd;
         $this->dbname = $dbname;
         $this->port = $port;
+        $this->trustServerCertificate = $trustServerCertificate;
     }
 
     /**
@@ -93,7 +101,7 @@ class Wrapper
             'category' => static::class,
         ]);
 
-        $this->resource = sqlsrv_connect($this->host.', '.$this->port, ['Database' => $this->dbname ?? '', 'UID' => $this->username ?? '', 'PWD' => $this->passwd ?? '']);
+        $this->resource = sqlsrv_connect($this->host.', '.$this->port, ['Database' => $this->dbname ?? '', 'UID' => $this->username ?? '', 'PWD' => $this->passwd ?? '', 'TrustServerCertificate' => $this->trustServerCertificate]);
 
         if ($this->resource === false) {
             throw new Exception\InvalidQuery('failed to connect to sql server ['.$this->host.'] with error '.sqlsrv_errors()[0]['message']);
