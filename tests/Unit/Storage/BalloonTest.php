@@ -19,7 +19,7 @@ use Tubee\Storage\Exception;
 
 class BalloonTest extends TestCase
 {
-    public function setUp()
+    public function setUp(): void
     {
         file_put_contents(__DIR__.'/Mock/bar.csv', 'bar;bar');
         file_put_contents(__DIR__.'/Mock/foo.csv', 'foo;foo');

@@ -1,24 +1,49 @@
-FROM circleci/php:7.2-fpm
 
-RUN sudo apt update && sudo apt install -y \
+FROM --platform=linux/amd64 php:8.3-fpm
+
+# System packages + Docker CLI
+RUN apt-get update && apt-get install -y \
+  ca-certificates \
+  curl \
+  gnupg \
   imagemagick \
   unixodbc-dev \
   libmagickwand-dev \
-  libldap2-dev
+  libldap2-dev \
+  git \
+  unzip \
+  libzip-dev \
+  && install -m 0755 -d /etc/apt/keyrings \
+  && curl -fsSL https://download.docker.com/linux/debian/gpg \
+     -o /etc/apt/keyrings/docker.asc \
+  && chmod a+r /etc/apt/keyrings/docker.asc \
+  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $(. /etc/os-release && echo ${VERSION_CODENAME}) stable" \
+     > /etc/apt/sources.list.d/docker.list \
+  && apt-get update \
+  && apt-get install -y docker-ce-cli \
+  && rm -rf /var/lib/apt/lists/*
 
-RUN sudo docker-php-ext-install ldap pcntl sysvmsg mysqli
-RUN sudo ln -s /usr/lib/x86_64-linux-gnu/libldap.so /usr/lib/libldap.so
+# PHP extensions
+RUN docker-php-ext-install ldap pcntl sysvmsg mysqli zip
 
-RUN sudo pecl install mongodb \
-  && sudo pecl install apcu \
-  && sudo pecl install imagick \
-  && sudo pecl install sqlsrv-5.8.1
+RUN ln -s /usr/lib/x86_64-linux-gnu/libldap.so /usr/lib/libldap.so
 
-RUN echo "extension = apcu.so" | sudo tee -a /usr/local/etc/php/php.ini > /dev/null \
-  && echo "extension = mongodb.so" | sudo tee -a /usr/local/etc/php/php.ini > /dev/null \
-  && echo "extension = imagick.so" | sudo tee -a /usr/local/etc/php/php.ini > /dev/null \
-  && echo "extension = sqlsrv.so" | sudo tee -a /usr/local/etc/php/php.ini > /dev/null \
-  && echo "extension = xdebug.so" | sudo tee -a /usr/local/etc/php/php.ini > /dev/null \
-  && echo "xdebug.mode = coverage" | sudo tee -a /usr/local/etc/php/php.ini > /dev/null
+# PECL extensions
+RUN pecl install mongodb \
+  && pecl install apcu \
+  && pecl install imagick \
+  && pecl install sqlsrv
 
-RUN echo 'memory_limit = -1' | sudo tee -a /usr/local/etc/php/conf.d/docker-php-memlimit.ini > /dev/null
+# Enable PHP extensions
+RUN echo "extension = apcu.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
+  && echo "extension = mongodb.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
+  && echo "extension = imagick.so" | tee -a /usr/local/etc/php/php.ini > /dev/null \
+  && echo "extension = sqlsrv.so" | tee -a /usr/local/etc/php/php.ini > /dev/null
+
+# Composer
+RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
+ && php composer-setup.php --filename=composer --install-dir=/usr/bin \
+ && php -r "unlink('composer-setup.php');"
+
+# PHP memory limit
+RUN echo 'memory_limit = -1' | tee -a /usr/local/etc/php/conf.d/docker-php-memlimit.ini > /dev/null

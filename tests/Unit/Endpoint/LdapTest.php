@@ -11,8 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit\Endpoint;
 
-use Dreamscapes\Ldap\Core\Ldap as LdapClient;
-use Dreamscapes\Ldap\Core\Result as LdapResult;
+use Micro\Auth\Ldap\Connection as LdapClient;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -85,17 +84,13 @@ class LdapTest extends TestCase
 
     public function testGetOne()
     {
-        $search = $this->createMock(LdapResult::class);
-        $search->method('countEntries')->willReturn(1);
-        $search->method('getEntries')->willReturn([
+        $client = $this->createMock(LdapClient::class);
+        $client->method('search')->willReturn([
             ['uid' => [
                 'count' => 1,
                 0 => 'foo',
             ]],
         ]);
-
-        $client = $this->createMock(LdapClient::class);
-        $client->method('ldapSearch')->willReturn($search);
 
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => ['options' => ['filter_one' => '{"uid":"test"}']],
@@ -108,17 +103,13 @@ class LdapTest extends TestCase
     public function testGetOneBinaryAttributeBase64()
     {
         $string = openssl_random_pseudo_bytes(10);
-        $search = $this->createMock(LdapResult::class);
-        $search->method('countEntries')->willReturn(1);
-        $search->method('getEntries')->willReturn([
+        $client = $this->createMock(LdapClient::class);
+        $client->method('search')->willReturn([
             ['foo' => [
                 'count' => 1,
                 0 => $string,
             ]],
         ]);
-
-        $client = $this->createMock(LdapClient::class);
-        $client->method('ldapSearch')->willReturn($search);
 
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => ['options' => ['filter_one' => '{"uid":"test"}']],
@@ -131,11 +122,11 @@ class LdapTest extends TestCase
     public function testGetOneMultipleFound()
     {
         $this->expectException(InvalidJsonException::class);
-        $search = $this->createMock(LdapResult::class);
-        $search->method('countEntries')->willReturn(2);
-
         $client = $this->createMock(LdapClient::class);
-        $client->method('ldapSearch')->willReturn($search);
+        $client->method('search')->willReturn([
+            ['uid' => ['count' => 1, 0 => 'foo']],
+            ['uid' => ['count' => 1, 0 => 'bar']],
+        ]);
 
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => ['options' => ['filter_one' => '(uid={uid)']],
@@ -147,11 +138,8 @@ class LdapTest extends TestCase
     public function testGetOneNotFound()
     {
         $this->expectException(Exception\ObjectNotFound::class);
-        $search = $this->createMock(LdapResult::class);
-        $search->method('countEntries')->willReturn(0);
-
         $client = $this->createMock(LdapClient::class);
-        $client->method('ldapSearch')->willReturn($search);
+        $client->method('search')->willReturn([]);
 
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => ['options' => ['filter_one' => '{"uid":"foo"}']],
@@ -339,12 +327,12 @@ class LdapTest extends TestCase
     public function testTransformQueryAndFilterAll()
     {
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $this->createMock(LdapClient::class), $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
-        'data' => [
-            'options' => [
-                'filter_all' => json_encode(['objectClass' => 'foo']),
+            'data' => [
+                'options' => [
+                    'filter_all' => json_encode(['objectClass' => 'foo']),
+                ],
             ],
-        ],
-    ]);
+        ]);
 
         $query = [
             'foo' => 'bar',
@@ -421,7 +409,7 @@ class LdapTest extends TestCase
                 '$lte' => 2,
                 '$gte' => 3,
                 '$lt' => 4,
-             ],
+            ],
         ];
 
         $expected = '(&(foo>1)(foo<=2)(foo>=3)(foo<4))';
@@ -573,5 +561,70 @@ class LdapTest extends TestCase
 
         $result = $ldap->change($this->createMock(AttributeMapInterface::class), $diff, $object, $ep_object);
         $this->assertSame('uid=foo,ou=bar', $result);
+    }
+
+    public function testGetOneMultipleFoundValidFilter()
+    {
+        $this->expectException(Exception\ObjectMultipleFound::class);
+        $client = $this->createMock(LdapClient::class);
+        $client->method('search')->willReturn([
+            ['uid' => ['count' => 1, 0 => 'foo']],
+            ['uid' => ['count' => 1, 0 => 'bar']],
+        ]);
+
+        $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
+            'data' => ['options' => ['filter_one' => '{"uid":"foo"}']],
+        ]);
+
+        $ldap->getOne([]);
+    }
+
+    public function testCount()
+    {
+        $client = $this->createMock(LdapClient::class);
+        $client->expects($this->once())->method('search')
+            ->with($this->anything(), '(objectClass=*)', ['1.1'])
+            ->willReturn([
+                ['dn' => 'uid=foo,ou=bar', 'count' => 0],
+                ['dn' => 'uid=bar,ou=bar', 'count' => 0],
+            ]);
+
+        $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+        $this->assertSame(2, $ldap->count());
+    }
+
+    public function testMoveObjectRemovesRdnAttributeFromDiff()
+    {
+        $client = $this->createMock(LdapClient::class);
+        $client->expects($this->once())->method('rename')
+            ->with('uid=foo,ou=bar', 'uid=bar', 'ou=bar', true);
+        $client->expects($this->once())->method('modifyBatch')
+            ->with('uid=bar,ou=bar', [[
+                'attrib' => 'foo',
+                'modtype' => LDAP_MODIFY_BATCH_REPLACE,
+                'values' => ['foo'],
+            ]]);
+
+        $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
+        $object = [
+            'entrydn' => 'uid=bar,ou=bar',
+            'foo' => 'foo',
+        ];
+
+        $ep_object = $this->createMock(EndpointObjectInterface::class);
+        $ep_object->method('getData')->willReturn(['entrydn' => 'uid=foo,ou=bar', 'foo' => 'bar']);
+
+        $diff = [[
+            'attrib' => 'UID',
+            'modtype' => LDAP_MODIFY_BATCH_REPLACE,
+            'values' => ['bar'],
+        ], [
+            'attrib' => 'foo',
+            'modtype' => LDAP_MODIFY_BATCH_REPLACE,
+            'values' => ['foo'],
+        ]];
+
+        $result = $ldap->change($this->createMock(AttributeMapInterface::class), $diff, $object, $ep_object);
+        $this->assertSame('uid=bar,ou=bar', $result);
     }
 }

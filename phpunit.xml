@@ -1,28 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit backupGlobals="false"
-         backupStaticAttributes="false"
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         backupGlobals="false"
          bootstrap="tests/Unit/Bootstrap.php"
-         convertErrorsToExceptions="true"
-         convertNoticesToExceptions="true"
-         convertWarningsToExceptions="true"
          colors="true">
-    <logging>
-        <log type="coverage-clover"
-             target="./build/coverage.xml"/>
-    </logging>
-    <filter>
-        <blacklist>
+    <testsuites>
+        <testsuite name="Package Test Suite">
+            <!-- only *Test.php: Bootstrap.php, MongoTestCase.php and helpers are no tests -->
+            <directory suffix="Test.php">./tests/</directory>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <directory suffix=".php">./src/</directory>
+        </include>
+        <exclude>
             <file>./src/.container.config.php</file>
             <file>./src/cgi-bin/cli.php</file>
             <file>./src/httpdocs/index.php</file>
-        </blacklist>
-        <whitelist processUncoveredFilesFromWhitelist="false">
-            <directory suffix=".php">./src/</directory>
-        </whitelist>
-    </filter>
-    <testsuites>
-        <testsuite name="Package Test Suite">
-            <directory suffix=".php">./tests/</directory>
-        </testsuite>
-    </testsuites>
+        </exclude>
+    </source>
 </phpunit>

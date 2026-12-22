@@ -47,7 +47,7 @@ class DataObjectRelation extends AbstractResource implements DataObjectRelationI
     {
         $resource = [
             '_links' => [
-                 'self' => ['href' => (string) $request->getUri()],
+                'self' => ['href' => (string) $request->getUri()],
             ],
             'kind' => 'DataObjectRelation',
             'namespace' => $this->resource['namespace'],

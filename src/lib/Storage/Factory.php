@@ -14,7 +14,6 @@ namespace Tubee\Storage;
 use Icewind\SMB\AnonymousAuth;
 use Icewind\SMB\BasicAuth;
 use Icewind\SMB\ServerFactory;
-use InvalidArgumentException;
 use MongoDB\BSON\ObjectId;
 use Psr\Log\LoggerInterface;
 use Tubee\Storage\Balloon\ApiClient;
@@ -40,11 +39,11 @@ class Factory
 
                 return new Smb($server, $logger, $resource['share'], $resource['root']);
 
-            break;
+                break;
             case 'LocalFilesystemStorage':
                 return new LocalFilesystem($resource['root'], $logger);
 
-            break;
+                break;
             case 'BalloonStorage':
                 unset($resource['kind']);
                 $collection = isset($resource['collection']) ? new ObjectId($resource['collection']) : null;
@@ -53,13 +52,13 @@ class Factory
 
                 return new Balloon($server, $logger, $collection);
 
-            break;
+                break;
             case 'StreamStorage':
                 return new Stream($logger);
 
-            break;
+                break;
             default:
-                throw new InvalidArgumentException('storage class does not exists');
+                throw new \InvalidArgumentException('storage class does not exists');
         }
     }
 }

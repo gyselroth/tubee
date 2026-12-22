@@ -29,7 +29,7 @@ class QueryTransformer
                     }
                     $result .= ')';
 
-                break;
+                    break;
                 case '$or':
                     $result .= 'or (';
                     foreach ($value as $sub) {
@@ -37,11 +37,11 @@ class QueryTransformer
                     }
                     $result .= ')';
 
-                break;
+                    break;
                 default:
-                    $result .= $key.' eq '.'\''.$value.'\'';
+                    $result .= $key.' eq \''.$value.'\'';
 
-                break;
+                    break;
             }
         }
 

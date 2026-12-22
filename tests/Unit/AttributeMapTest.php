@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Testsuite\Unit;
 
-use InvalidArgumentException;
 use MongoDB\BSON\Binary;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -54,7 +53,7 @@ class AttributeMapTest extends TestCase
 
     public function testAttributeEnsureMergeNotArray()
     {
-        $this->expectException(InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $map = new AttributeMap([
             ['name' => 'string', 'kind' => 'map', 'value' => 'foo', 'type' => 'string', 'ensure' => AttributeMapInterface::ENSURE_MERGE],
         ], new V8Engine($this->createMock(LoggerInterface::class)), $this->createMock(LoggerInterface::class));
@@ -77,7 +76,7 @@ class AttributeMapTest extends TestCase
         $this->assertSame('bar', $result['string']);
         $this->assertSame(0, $result['int']);
         $this->assertSame(0.0, $result['float']);
-        //$this->assertSame(null, $result['null']);
+        // $this->assertSame(null, $result['null']);
         $this->assertSame(true, $result['bool']);
         $this->assertSame(['bar'], $result['array']);
     }

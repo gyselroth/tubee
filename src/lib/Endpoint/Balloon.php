@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use GuzzleHttp\Client;
 use Psr\Log\LoggerInterface;
 use Tubee\Collection\CollectionInterface;
@@ -73,7 +72,7 @@ class Balloon extends AbstractRest
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $query = $this->transformQuery($query);
         $this->logGetAll($query);

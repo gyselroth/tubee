@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Log\LoggerInterface;
@@ -51,11 +50,11 @@ class OdataRest extends AbstractRest
             }
 
             return QueryTransformer::transform([
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ]);
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ]);
         }
 
         return null;
@@ -89,7 +88,7 @@ class OdataRest extends AbstractRest
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $options = [];
         $query = $this->transformQuery($query);

@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Collection;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
 use Psr\Log\LoggerInterface;
@@ -90,7 +89,7 @@ class Factory
     /**
      * Get all.
      */
-    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
@@ -164,7 +163,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
@@ -211,7 +210,7 @@ class Factory
         $keys = array_fill_keys($fields, 1);
 
         $this->logger->debug('verify if mongodb index exists for fields [{import}]:[{options}]', [
-            'category' => get_class($this),
+            'category' => static::class,
             'import' => $keys,
             'options' => $options,
         ]);
@@ -219,7 +218,7 @@ class Factory
         foreach ($list as $index) {
             if ($index['key'] === $keys) {
                 $this->logger->debug('found existing mongodb index ['.$index['name'].']', [
-                    'category' => get_class($this),
+                    'category' => static::class,
                     'fields' => $keys,
                 ]);
 
@@ -228,7 +227,7 @@ class Factory
         }
 
         $this->logger->info('create new mongodb index', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return $this->db->{$collection->getCollection()}->createIndex($keys, $options);

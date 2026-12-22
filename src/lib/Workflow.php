@@ -24,7 +24,6 @@ use Tubee\Resource\Factory as ResourceFactory;
 use Tubee\V8\Engine as V8Engine;
 use Tubee\Workflow\Map;
 use Tubee\Workflow\WorkflowInterface;
-use V8Js;
 
 class Workflow extends AbstractResource implements WorkflowInterface
 {
@@ -141,7 +140,7 @@ class Workflow extends AbstractResource implements WorkflowInterface
                 'namespace' => ['href' => (string) $request->getUri()->withPath('/api/v1/namespaces/'.$namespace)],
                 'collection' => ['href' => (string) $request->getUri()->withPath('/api/v1/namespaces/'.$namespace.'/collections/'.$collection)],
                 'endpoint' => ['href' => (string) $request->getUri()->withPath('/api/v1/namespaces/'.$namespace.'/collections/'.$collection.'/endpoints/'.$endpoint)],
-           ],
+            ],
             'namespace' => $namespace,
             'collection' => $collection,
             'endpoint' => $endpoint,
@@ -174,24 +173,24 @@ class Workflow extends AbstractResource implements WorkflowInterface
     {
         if ($this->condition === null) {
             $this->logger->debug('no workflow condition set for workflow ['.$this->getIdentifier().']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             return true;
         }
 
         $this->logger->debug('execute workflow condiditon ['.$this->condition.'] for workflow ['.$this->getIdentifier().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         try {
             $this->v8->object = $object;
-            $this->v8->executeString($this->condition, '', V8Js::FLAG_FORCE_ARRAY);
+            $this->v8->executeString($this->condition, '', \V8Js::FLAG_FORCE_ARRAY);
 
             return (bool) $this->v8->getLastResult();
         } catch (\Exception $e) {
             $this->logger->error('failed execute workflow condition ['.$this->condition.']', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'exception' => $e,
             ]);
 

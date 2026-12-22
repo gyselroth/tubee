@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint\Ldap;
 
-use Dreamscapes\Ldap\Core\Ldap as LdapServer;
+use Micro\Auth\Ldap\Connection as LdapServer;
 use Psr\Log\LoggerInterface;
 use Tubee\Collection\CollectionInterface;
 use Tubee\Endpoint\EndpointInterface;

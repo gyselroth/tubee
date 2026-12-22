@@ -11,14 +11,12 @@ declare(strict_types=1);
 
 namespace Tubee\Storage;
 
-use Generator;
-
 interface StorageInterface
 {
     /**
      * StorageMap.
      */
-    const STORAGE_MAP = [
+    public const STORAGE_MAP = [
         'StreamStorage' => Stream::class,
         'LocalFilesystemStorage' => LocalFilesystem::class,
         'BalloonStorage' => Balloon::class,
@@ -38,7 +36,7 @@ interface StorageInterface
     /**
      * Open multiple read streams from pattern.
      */
-    public function openReadStreams(string $pattern): Generator;
+    public function openReadStreams(string $pattern): \Generator;
 
     /**
      * Sync writeable stream.

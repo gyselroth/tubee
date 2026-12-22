@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Bootstrap;
 
-use ErrorException;
 use Psr\Log\LoggerInterface;
 
 abstract class AbstractBootstrap
@@ -25,8 +24,6 @@ abstract class AbstractBootstrap
 
     /**
      * Inject object.
-     *
-     * @return AbstractBootstrap
      */
     public function inject($object): self
     {
@@ -35,8 +32,6 @@ abstract class AbstractBootstrap
 
     /**
      * Set error handler.
-     *
-     * @return AbstractBootstrap
      */
     protected function setErrorHandler(): self
     {
@@ -47,26 +42,26 @@ abstract class AbstractBootstrap
                 case E_ERROR:
                 case E_USER_ERROR:
                     $this->logger->error($log, [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
-                break;
+                    break;
                 case E_WARNING:
                 case E_USER_WARNING:
                     $this->logger->warning($log, [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
-                break;
+                    break;
                 default:
                     $this->logger->debug($log, [
-                        'category' => get_class($this),
+                        'category' => static::class,
                     ]);
 
-                break;
+                    break;
             }
 
-            throw new ErrorException($message, 0, $severity, $file, $line);
+            throw new \ErrorException($message, 0, $severity, $file, $line);
         });
 
         return $this;

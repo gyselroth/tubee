@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace Tubee\Endpoint;
 
 use GuzzleHttp\Client;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -128,13 +127,13 @@ abstract class AbstractRest extends AbstractEndpoint
                 case AttributeMapInterface::ACTION_ADD:
                     $result[$attribute] = $update['value'];
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_REMOVE:
                     $result[$attribute] = null;
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown diff action '.$update['action'].' given');
+                    throw new \InvalidArgumentException('unknown diff action '.$update['action'].' given');
             }
         }
 
@@ -147,7 +146,7 @@ abstract class AbstractRest extends AbstractEndpoint
     protected function decodeResponse($response)
     {
         $this->logger->debug('request to ['.$this->client->getConfig('base_uri').'] ended with code ['.$response->getStatusCode().']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         return json_decode($response->getBody()->getContents(), true);

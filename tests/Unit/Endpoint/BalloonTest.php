@@ -157,10 +157,8 @@ class BalloonTest extends TestCase
             ->willReturn($body);
 
         $client = $this->createMock(Client::class);
-        $client->method('__call')
-            ->with(
-                $this->equalTo('get')
-            )->willReturn($response);
+        // Guzzle 7: get() is a real method (ClientTrait), not handled by __call()
+        $client->method('get')->willReturn($response);
 
         return $client;
     }

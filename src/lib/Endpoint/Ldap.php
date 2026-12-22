@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Dreamscapes\Ldap\Core\Ldap as LdapServer;
-use Generator;
-use InvalidArgumentException;
+use Micro\Auth\Ldap\Connection as LdapServer;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -34,7 +32,7 @@ class Ldap extends AbstractEndpoint
     /**
      * Ldap.
      *
-     * @var Ldap
+     * @var LdapServer
      */
     protected $ldap;
 
@@ -103,7 +101,7 @@ class Ldap extends AbstractEndpoint
             $this->source_attributes = $resource['data']['attributes'];
 
             $logger->debug('get ldap objects with following attributes: {attributes}', [
-                'category' => get_class($this),
+                'category' => static::class,
                 'attributes' => $resource['data']['attributes'],
             ]);
         }
@@ -117,18 +115,18 @@ class Ldap extends AbstractEndpoint
     public function setup(bool $simulate = false): EndpointInterface
     {
         $this->logger->debug('connect to ldap server ['.$this->uri.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         if (null === $this->binddn) {
             $this->logger->warning('no binddn set for ldap connection, you should avoid anonymous bind', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         }
 
         if (false === $this->tls && 'ldaps' !== substr($this->uri, 0, 5)) {
             $this->logger->warning('neither tls nor ldaps enabled for ldap connection, it is strongly reccommended to encrypt ldap connections', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
         }
 
@@ -143,7 +141,7 @@ class Ldap extends AbstractEndpoint
         }
 
         $this->logger->info('bind to ldap server ['.$this->uri.'] with binddn ['.$this->binddn.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $this->ldap->bind($this->binddn, $this->bindpw);
@@ -178,7 +176,7 @@ class Ldap extends AbstractEndpoint
 
                     break;
                 default:
-                    throw new InvalidArgumentException('unknown ldap option '.$option.' given');
+                    throw new \InvalidArgumentException('unknown ldap option '.$option.' given');
             }
         }
 
@@ -211,9 +209,15 @@ class Ldap extends AbstractEndpoint
             $rdn_attr = explode('=', $dn);
             $rdn_attr = strtolower(array_shift($rdn_attr));
 
-            if (isset($diff[$rdn_attr])) {
-                unset($diff[$rdn_attr]);
-            }
+            // $diff is a list of ldap_modify_batch() entries (see getDiff()),
+            // the rdn attribute has already been set by the rename.
+            $diff = array_values(array_filter($diff, function ($mod, $key) use ($rdn_attr) {
+                if (is_string($key) && strtolower($key) === $rdn_attr) {
+                    return false;
+                }
+
+                return !isset($mod['attrib']) || strtolower($mod['attrib']) !== $rdn_attr;
+            }, ARRAY_FILTER_USE_BOTH));
         }
 
         if ($simulate === false) {
@@ -277,11 +281,11 @@ class Ldap extends AbstractEndpoint
             }
 
             return QueryTransformer::transform([
-                    '$and' => [
-                        $this->getFilterAll(),
-                        $query,
-                    ],
-                ]);
+                '$and' => [
+                    $this->getFilterAll(),
+                    $query,
+                ],
+            ]);
         }
 
         return '(objectClass=*)';
@@ -294,21 +298,20 @@ class Ldap extends AbstractEndpoint
     {
         $filter = $this->transformQuery($query);
 
-        return $this->ldap->ldapSearch($this->basedn, $filter)->countEntries();
+        return count($this->ldap->search($this->basedn, $filter, ['1.1']));
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $filter = $this->transformQuery($query);
         $this->logGetAll($filter);
 
         $i = 0;
 
-        $result = $this->ldap->ldapSearch($this->basedn, $filter, $this->source_attributes)->getEntries();
-        array_shift($result);
+        $result = $this->ldap->search($this->basedn, $filter, $this->source_attributes);
 
         foreach ($result as $object) {
             yield $this->build($this->prepareRawObject($object));
@@ -336,14 +339,14 @@ class Ldap extends AbstractEndpoint
                         'values' => (array) $update['value'],
                     ];
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_REMOVE:
                     $result[] = [
                         'attrib' => $attribute,
                         'modtype' => LDAP_MODIFY_BATCH_REMOVE_ALL,
                     ];
 
-                break;
+                    break;
                 case AttributeMapInterface::ACTION_ADD:
                     $result[] = [
                         'attrib' => $attribute,
@@ -351,9 +354,9 @@ class Ldap extends AbstractEndpoint
                         'values' => (array) $update['value'],
                     ];
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown diff action '.$update['action'].' given');
+                    throw new \InvalidArgumentException('unknown diff action '.$update['action'].' given');
             }
         }
 
@@ -368,8 +371,8 @@ class Ldap extends AbstractEndpoint
         $filter = $this->transformQuery($this->getFilterOne($object));
         $this->logGetOne($filter);
 
-        $result = $this->ldap->ldapSearch($this->basedn, $filter, $attributes);
-        $count = $result->countEntries();
+        $result = $this->ldap->search($this->basedn, $filter, $attributes);
+        $count = count($result);
 
         if ($count > 1) {
             throw new Exception\ObjectMultipleFound('found more than one object with filter '.$filter);
@@ -378,7 +381,7 @@ class Ldap extends AbstractEndpoint
             throw new Exception\ObjectNotFound('no object found with filter '.$filter);
         }
 
-        return $this->build($this->prepareRawObject($result->getEntries()[0]), $filter);
+        return $this->build($this->prepareRawObject($result[0]), $filter);
     }
 
     /**
@@ -441,7 +444,7 @@ class Ldap extends AbstractEndpoint
     protected function moveLdapObject(string $new_dn, string $current_dn, bool $simulate = false): bool
     {
         $this->logger->info('found object ['.$current_dn.'] but is not at the expected place ['.$new_dn.'], move object', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $result = explode(',', $new_dn);

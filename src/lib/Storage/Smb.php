@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace Tubee\Storage;
 
-use Generator;
+use Icewind\SMB\Exception\NotFoundException;
 use Icewind\SMB\IServer;
 use Icewind\SMB\IShare;
 use Psr\Log\LoggerInterface;
@@ -60,7 +60,7 @@ class Smb implements StorageInterface
     /**
      * {@inheritdoc}
      */
-    public function openReadStreams(string $pattern): Generator
+    public function openReadStreams(string $pattern): \Generator
     {
         $streams = [];
         $files = $this->getFiles($pattern);
@@ -70,7 +70,7 @@ class Smb implements StorageInterface
 
         foreach ($files as $file) {
             $this->logger->debug('open read stream from file ['.$file.']', [
-                'category' => get_class($this),
+                'category' => static::class,
             ]);
 
             $stream = $this->share->read($file);
@@ -90,10 +90,18 @@ class Smb implements StorageInterface
         $path = preg_replace('#/+#', '/', $this->root.DIRECTORY_SEPARATOR.$file);
 
         $this->logger->debug('open read stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
-        $stream = $this->share->read($path);
+        if (!$this->fileExists($path)) {
+            throw new Exception\NoFilesFound('file '.$path.' not found');
+        }
+
+        try {
+            $stream = $this->share->read($path);
+        } catch (NotFoundException $e) {
+            throw new Exception\NoFilesFound('file '.$path.' not found');
+        }
 
         if ($stream === false) {
             throw new Exception\OpenStreamFailed('failed open read stream for '.$path);
@@ -107,13 +115,13 @@ class Smb implements StorageInterface
      */
     public function openWriteStream(string $file)
     {
-        $path = $this->root.DIRECTORY_SEPARATOR.$file;
+        $path = preg_replace('#/+#', '/', $this->root.DIRECTORY_SEPARATOR.$file);
 
         $this->logger->debug('open write stream from file ['.$path.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
-        $stream = $this->share->write($path, false);
+        $stream = $this->share->write($path);
 
         if ($stream === false) {
             throw new Exception\OpenStreamFailed('failed open write stream for '.$path);
@@ -128,6 +136,30 @@ class Smb implements StorageInterface
     public function SyncWriteStream($stream, string $file): bool
     {
         return fclose($stream);
+    }
+
+    /**
+     * Check if a file exists, without triggering a PHP warning.
+     *
+     * Name comparison is case-insensitive like SMB itself, otherwise an
+     * existing "FILE.xml" would be treated as missing and then overwritten.
+     */
+    protected function fileExists(string $path): bool
+    {
+        $dir = dirname($path);
+        $name = basename($path);
+
+        if ($dir === '.' || $dir === '') {
+            $dir = '/';
+        }
+
+        foreach ($this->share->dir($dir) as $node) {
+            if (strcasecmp($node->getName(), $name) === 0) {
+                return !$node->isDirectory();
+            }
+        }
+
+        return false;
     }
 
     /**

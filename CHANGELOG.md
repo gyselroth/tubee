@@ -1,3 +1,51 @@
+## 3.0.0-beta6
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Tue Dec 22 21:00:00 CEST 2026
+
+### Bugfix
+* SqlSrvUsersEndpoint: type declaration
+
+## 3.0.0-beta5
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Tue Dec 22 20:00:00 CEST 2026
+
+### Bugfix
+* SqlSrvUsersEndpoint: enabled trustServerCertificate option for sqlsrv_connect
+
+## 3.0.0-beta4
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Mon Dec 21 15:45:00 CEST 2026
+
+### Bugfix
+* Pdo-Endpoint: bugfix in getOne()
+
+## 3.0.0-beta3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Dec 19 22:45:00 CEST 2026
+
+### Bugfix
+* icewind/smb: upgraded to 3.8.1
+* bugfixes in SmbEndpoint and XmlStorage
+
+## 3.0.0-beta2
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Dec 19 20:30:00 CEST 2026
+
+### Feature
+* micro-auth: upgraded to v2.0.0-beta2
+
+## 3.0.0-beta1
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Tue Dec 15 20:20:00 CEST 2026
+
+### Feature
+* PHP Update 8.3
+* Updated various packages
+* Replaced helmich/mongomock with own MongoDB for Unit test
+* Updated various unit tests
+* Updated Dockerfiles to new php version
+* Replaced dreamscapes with micro-auth ldap wrapper
+
 ## 2.8.5
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sun Nov 22 10:45:00 CEST 2026

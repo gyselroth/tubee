@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee;
 
-use DateTime;
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TaskScheduler\JobInterface;
@@ -66,7 +64,7 @@ class Process extends AbstractResource implements ProcessInterface
         $estimated = null;
 
         if ($this->resource['status'] > 1 && isset($this->resource['progress']) && $this->resource['progress'] >= 1) {
-            $estimated = new DateTime('@'.(string) round((time() - $this->resource['started']->toDateTime()->format('U')) / $this->resource['progress'] * 100 + time()));
+            $estimated = new \DateTime('@'.(string) round((time() - $this->resource['started']->toDateTime()->format('U')) / $this->resource['progress'] * 100 + time()));
         }
 
         $result = [
@@ -82,7 +80,7 @@ class Process extends AbstractResource implements ProcessInterface
                 'errors' => $this->resource['data']['error_count'] ?? 0,
                 'progress' => $this->resource['progress'] ?? 0.0,
                 'parent' => $parent,
-                'next' => $this->resource['options']['at'] === 0 ? null : (new DateTime('@'.(string) $this->resource['options']['at']))->format('c'),
+                'next' => $this->resource['options']['at'] === 0 ? null : (new \DateTime('@'.(string) $this->resource['options']['at']))->format('c'),
                 'estimated' => $estimated === null ? null : $estimated->format('c'),
                 'started' => $this->resource['started'] === null ? null : $this->resource['started']->toDateTime()->format('c'),
                 'ended' => $this->resource['ended'] === null ? null : $this->resource['ended']->toDateTime()->format('c'),
@@ -105,7 +103,7 @@ class Process extends AbstractResource implements ProcessInterface
     /**
      * {@inheritdoc}
      */
-    public function getLogs(array $query = [], ?int $offset = null, ?int $limit = null, ?array $sort = []): Generator
+    public function getLogs(array $query = [], ?int $offset = null, ?int $limit = null, ?array $sort = []): \Generator
     {
         $query['$or'][] = ['context.process' => (string) $this->getId()];
         $query['$or'][] = ['context.parent' => (string) $this->getId()];

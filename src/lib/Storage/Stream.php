@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Storage;
 
-use Generator;
 use Psr\Log\LoggerInterface;
 
 class Stream implements StorageInterface
@@ -34,10 +33,10 @@ class Stream implements StorageInterface
     /**
      * {@inheritdoc}
      */
-    public function openReadStreams(string $uri): Generator
+    public function openReadStreams(string $uri): \Generator
     {
         $this->logger->debug('open read stream from uri ['.$uri.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = fopen($uri, 'r');
@@ -54,7 +53,7 @@ class Stream implements StorageInterface
     public function openReadStream(string $uri)
     {
         $this->logger->debug('open read stream from file ['.$uri.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = fopen($uri, 'r');
@@ -71,7 +70,7 @@ class Stream implements StorageInterface
     public function openWriteStream(string $uri)
     {
         $this->logger->debug('open write stream for ['.$uri.']', [
-            'category' => get_class($this),
+            'category' => static::class,
         ]);
 
         $stream = fopen($uri, 'a+');

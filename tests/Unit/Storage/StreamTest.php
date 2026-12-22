@@ -20,7 +20,7 @@ class StreamTest extends TestCase
 {
     protected $storage;
 
-    public function setUp()
+    public function setUp(): void
     {
         file_put_contents(__DIR__.'/Mock/bar.csv', 'bar;bar');
         $this->storage = new Stream($this->createMock(LoggerInterface::class));

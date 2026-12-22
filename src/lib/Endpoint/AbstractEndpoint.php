@@ -11,8 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
-use InvalidArgumentException;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use Tubee\Collection\CollectionInterface;
@@ -148,9 +146,9 @@ abstract class AbstractEndpoint extends AbstractResource implements EndpointInte
                 case 'filter_all':
                     $this->{$option} = $value;
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown option '.$option.' given');
+                    throw new \InvalidArgumentException('unknown option '.$option.' given');
             }
         }
 
@@ -169,7 +167,7 @@ abstract class AbstractEndpoint extends AbstractResource implements EndpointInte
             '_links' => [
                 'namespace' => ['href' => (string) $request->getUri()->withPath('/api/v1/namespaces/'.$namespace)],
                 'collection' => ['href' => (string) $request->getUri()->withPath('/api/v1/namespaces/'.$namespace.'/collections/'.$collection)],
-           ],
+            ],
             'kind' => static::KIND,
             'namespace' => $namespace,
             'collection' => $collection,
@@ -278,7 +276,7 @@ abstract class AbstractEndpoint extends AbstractResource implements EndpointInte
     /**
      * {@inheritdoc}
      */
-    public function getWorkflows(array $workflows = [], ?int $offset = null, ?int $limit = null): Generator
+    public function getWorkflows(array $workflows = [], ?int $offset = null, ?int $limit = null): \Generator
     {
         return $this->workflow_factory->getAll($this, $workflows, $offset, $limit, [
             'data.priority' => 1,

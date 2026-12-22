@@ -2,8 +2,8 @@ parameters:
     scanDirectories:
         - %rootDir%/../../../src/lib
         - %rootDir%/../../../tests
-    bootstrapFiles:
-        - %rootDir%/../../../tests/Unit/Bootstrap.php
+    scanFiles:
+        - %rootDir%/../../../vendor/phpv8/v8js-stubs/src/V8Js.php
     ignoreErrors:
         - '#^Class MongoDB\\BSON\\UTCDateTime constructor invoked with 0 parameters, 1 required\.#'
         - '#^Class MongoDB\\BSON\\Binary constructor invoked with 1 parameter, 2 required\.#'
@@ -16,8 +16,6 @@ parameters:
         - '#Tubee\\Rest\\Helper#'
         - '#Access to an undefined property Tubee\\V8\\Engine::\$logger#'
         - '#Access to an undefined property Tubee\\V8\\Engine::\$crypt#'
-        - '#Method Tubee\\Endpoint\\Xml::getOne\(\) should return Tubee\\EndpointObject\\EndpointObjectInterface but return statement is missing.#'
-        - '#Method Tubee\\Rest\\Middlewares\\Acl::process\(\) should return Psr\\Http\\Message\\ResponseInterface but return statement is missing.#'
         - message: '#Undefined variable: \$this#'
           path: src/lib/Rest/Helper.php
     reportUnmatchedIgnoredErrors: false

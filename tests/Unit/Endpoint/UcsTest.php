@@ -52,10 +52,8 @@ class UcsTest extends TestCase
 
         $client = $this->createMock(Client::class);
         $client->expects($this->once())
-            ->method('__call')
-            ->with(
-                $this->equalTo('post')
-            )->willReturn($response);
+            ->method('post')
+            ->willReturn($response);
 
         $client->expects($this->once())
             ->method('getConfig')
@@ -99,10 +97,8 @@ class UcsTest extends TestCase
 
         $client = $this->createMock(Client::class);
         $client->expects($this->once())
-            ->method('__call')
-            ->with(
-                $this->equalTo('post')
-            )->willReturn($response);
+            ->method('post')
+            ->willReturn($response);
 
         $client->expects($this->once())
             ->method('getConfig')
@@ -130,8 +126,7 @@ class UcsTest extends TestCase
     {
         $jar = $this->createMock(CookieJar::class);
         $jar->expects($this->once())
-            ->method('clear')
-            ->willReturn(true);
+            ->method('clear');
 
         $client = $this->createMock(Client::class);
         $client->expects($this->once())
@@ -535,10 +530,7 @@ class UcsTest extends TestCase
     public function testDeleteObjectSimulate()
     {
         $client = $this->createMock(Client::class);
-        $client->expects($this->never())->method('__call')
-            ->with(
-                $this->equalTo('post')
-            );
+        $client->expects($this->never())->method('post');
         $ucs = new Ucs('foo', EndpointInterface::TYPE_DESTINATION, 'users/user', $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $object = [
             '$dn$' => 'uid=foo,ou=bar',
@@ -584,10 +576,7 @@ class UcsTest extends TestCase
     public function testChangeObjectSimulate()
     {
         $client = $this->createMock(Client::class);
-        $client->expects($this->never())->method('__call')
-            ->with(
-                $this->equalTo('post')
-            );
+        $client->expects($this->never())->method('post');
 
         $ucs = new Ucs('foo', EndpointInterface::TYPE_DESTINATION, 'users/user', $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $object = [
@@ -631,11 +620,9 @@ class UcsTest extends TestCase
 
         $client = $this->createMock(Client::class);
 
-        $client->expects($this->atLeastOnce())
-            ->method('__call')->with($this->equalTo('post'))
+        $client->expects($this->exactly(4))
+            ->method('post')
             ->willReturnOnConsecutiveCalls($response1, $response2, $response2, $response1);
-
-        $client->expects($this->exactly(4))->method('__call');
         $ucs = new Ucs('foo', EndpointInterface::TYPE_DESTINATION, 'users/user', $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => ['options' => ['filter_one' => json_encode([
                 'foo' => 'foo',
@@ -701,11 +688,9 @@ class UcsTest extends TestCase
         $response4 = $this->getMockResponse($final_response);
         $client = $this->createMock(Client::class);
 
-        $client->expects($this->atLeastOnce())
-            ->method('__call')->with($this->equalTo('post'))
+        $client->expects($this->exactly(6))
+            ->method('post')
             ->willReturnOnConsecutiveCalls($response1, $response2, $response2, $response3, $response4, $response4);
-
-        $client->expects($this->exactly(6))->method('__call');
         $ucs = new Ucs('foo', EndpointInterface::TYPE_DESTINATION, 'users/user', $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class), [
             'data' => ['options' => ['filter_one' => json_encode([
                 'foo' => 'foo',
@@ -740,11 +725,9 @@ class UcsTest extends TestCase
         $response->method('getBody')
             ->willReturn($body);
 
+        // Guzzle 7: post() is a real method (ClientTrait), not handled by __call()
         $client = $this->createMock(Client::class);
-        $client->method('__call')
-            ->with(
-                $this->equalTo('post')
-            )->willReturn($response);
+        $client->method('post')->willReturn($response);
 
         return $client;
     }

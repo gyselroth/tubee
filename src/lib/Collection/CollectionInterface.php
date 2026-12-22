@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Collection;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use Tubee\DataObject\DataObjectInterface;
 use Tubee\Endpoint\EndpointInterface;
@@ -38,7 +37,7 @@ interface CollectionInterface extends ResourceInterface
     /**
      * Get Endpoints.
      */
-    public function getEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null): Generator;
+    public function getEndpoints(array $endpoints = [], ?int $offset = null, ?int $limit = null): \Generator;
 
     /**
      * Get one.
@@ -48,7 +47,7 @@ interface CollectionInterface extends ResourceInterface
     /**
      * Get all data objects.
      */
-    public function getObjects(array $filter, bool $include_dataset = false, ?int $offset = null, ?int $limit = null): Generator;
+    public function getObjects(array $filter, bool $include_dataset = false, ?int $offset = null, ?int $limit = null): \Generator;
 
     /**
      * Flush.

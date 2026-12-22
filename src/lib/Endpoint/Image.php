@@ -11,9 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Endpoint;
 
-use Generator;
-use Imagick;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
 use Tubee\Collection\CollectionInterface;
@@ -73,14 +70,14 @@ class Image extends AbstractFile
                 case 'format':
                     $this->format = (string) $value;
 
-                break;
+                    break;
                 case 'max_width':
                 case 'max_height':
                     $this->{$option} = (int) $value;
 
-                break;
+                    break;
                 default:
-                    throw new InvalidArgumentException('unknown option '.$option.' given');
+                    throw new \InvalidArgumentException('unknown option '.$option.' given');
             }
         }
 
@@ -108,13 +105,13 @@ class Image extends AbstractFile
      */
     public function exists(array $object): bool
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support exists()');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support exists()');
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getAll(?array $query = null): Generator
+    public function getAll(?array $query = null): \Generator
     {
         $this->logGetAll($query);
 
@@ -137,7 +134,7 @@ class Image extends AbstractFile
      */
     public function getDiff(AttributeMapInterface $map, array $diff): array
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support getDiff()');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support getDiff()');
     }
 
     /**
@@ -145,7 +142,7 @@ class Image extends AbstractFile
      */
     public function create(AttributeMapInterface $map, array $object, bool $simulate = false): ?string
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support create()');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support create()');
     }
 
     /**
@@ -153,7 +150,7 @@ class Image extends AbstractFile
      */
     public function change(AttributeMapInterface $map, array $diff, array $object, EndpointObjectInterface $endpoint_object, bool $simulate = false): ?string
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support change()');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support change()');
     }
 
     /**
@@ -161,7 +158,7 @@ class Image extends AbstractFile
      */
     public function delete(AttributeMapInterface $map, array $object, EndpointObjectInterface $endpoint_object, bool $simulate = false): bool
     {
-        throw new Exception\UnsupportedEndpointOperation('endpoint '.get_class($this).' does not support delete()');
+        throw new Exception\UnsupportedEndpointOperation('endpoint '.static::class.' does not support delete()');
     }
 
     /**
@@ -169,7 +166,7 @@ class Image extends AbstractFile
      */
     protected function scaleImage($stream): string
     {
-        $imagick = new Imagick();
+        $imagick = new \Imagick();
         $imagick->readImageFile($stream);
 
         if ($this->format !== null) {

@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Tubee\Process;
 
-use Generator;
 use MongoDB\BSON\ObjectIdInterface;
 use MongoDB\Database;
 use TaskScheduler\Process;
@@ -68,7 +67,7 @@ class Factory
     /**
      * Get jobs.
      */
-    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function getAll(ResourceNamespaceInterface $namespace, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
@@ -130,7 +129,7 @@ class Factory
     /**
      * Change stream.
      */
-    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): Generator
+    public function watch(ResourceNamespaceInterface $namespace, ?ObjectIdInterface $after = null, bool $existing = true, ?array $query = null, ?int $offset = null, ?int $limit = null, ?array $sort = null): \Generator
     {
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
