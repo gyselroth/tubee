@@ -1,6 +1,6 @@
 ## 3.0.0-beta6
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
-**Date**: Tue Dec 22 20:00:00 CEST 2026
+**Date**: Tue Dec 22 21:00:00 CEST 2026
 
 ### Bugfix
 * SqlSrvUsersEndpoint: type declaration
