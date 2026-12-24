@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "70b7bb7bb993afcacd66894957f86feb",
+    "content-hash": "edf97c77ca405dc7b6634277e75930bd",
     "packages": [
         {
             "name": "bramus/ansi-php",
@@ -1247,16 +1247,16 @@
         },
         {
             "name": "gyselroth/mongodb-php-task-scheduler",
-            "version": "v5.1.0",
+            "version": "v5.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gyselroth/php-task-scheduler.git",
-                "reference": "1837403ff3ffb0d28cca54f1decdc136b5c07bce"
+                "reference": "388806cf00c3b1725d4761b371ea600b9761bdb1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/gyselroth/php-task-scheduler/zipball/1837403ff3ffb0d28cca54f1decdc136b5c07bce",
-                "reference": "1837403ff3ffb0d28cca54f1decdc136b5c07bce",
+                "url": "https://api.github.com/repos/gyselroth/php-task-scheduler/zipball/388806cf00c3b1725d4761b371ea600b9761bdb1",
+                "reference": "388806cf00c3b1725d4761b371ea600b9761bdb1",
                 "shasum": ""
             },
             "require": {
@@ -1302,10 +1302,10 @@
             ],
             "support": {
                 "issues": "https://github.com/gyselroth/php-task-scheduler/issues",
-                "source": "https://github.com/gyselroth/php-task-scheduler/tree/v5.1.0"
+                "source": "https://github.com/gyselroth/php-task-scheduler/tree/v5.1.1"
             },
-            "time": "2026-12-22T22:16:42+00:00",
-            "published-time": "2026-12-22T22:20:00+00:00"
+            "time": "2026-12-24T12:07:34+00:00",
+            "published-time": "2026-12-24T12:08:46+00:00"
         },
         {
             "name": "gyselroth/stream-iterator",
