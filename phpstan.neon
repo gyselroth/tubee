@@ -15,7 +15,7 @@ parameters:
         - '#Tubee\\Endpoint\\Mysql\\Wrapper\:\:__construct\(\) does not call parent constructor from mysqli#'
         - '#Tubee\\Rest\\Helper#'
         - '#Access to an undefined property Tubee\\V8\\Engine::\$logger#'
-        - '#Access to an undefined property Tubee\\V8\\Engine::\$crypt#'
+        - '#Access to an undefined property Tubee\\V8\\Runtime::\$crypt#'
         - message: '#Undefined variable: \$this#'
           path: src/lib/Rest/Helper.php
     reportUnmatchedIgnoredErrors: false
