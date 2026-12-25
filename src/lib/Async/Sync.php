@@ -27,6 +27,7 @@ use Tubee\Helper;
 use Tubee\Log\MongoDBFormatter;
 use Tubee\ResourceNamespace\Factory as ResourceNamespaceFactory;
 use Tubee\ResourceNamespace\ResourceNamespaceInterface;
+use Tubee\V8\Exception\MemoryLimitExceeded;
 
 class Sync extends AbstractJob
 {
@@ -516,6 +517,11 @@ class Sync extends AbstractJob
                     $this->logger->debug('no workflow were executed within endpoint ['.$identifier.'] for the current object', [
                         'category' => static::class,
                     ]);
+                } catch (MemoryLimitExceeded $e) {
+                    // Fail the job: the object was not imported and would be handled as garbage afterwards.
+                    ++$this->error_count;
+
+                    throw $e;
                 } catch (\Throwable $e) {
                     ++$this->error_count;
 

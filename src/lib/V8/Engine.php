@@ -11,13 +11,22 @@ declare(strict_types=1);
 
 namespace Tubee\V8;
 
-use MongoDB\BSON\ObjectId;
-use MongoDB\BSON\UTCDateTime;
 use Psr\Log\LoggerInterface;
+use Tubee\V8\Exception\MemoryLimitExceeded;
 
-class Engine extends \V8Js
+/**
+ * Executes scripts in a V8 runtime and replaces the runtime regularly.
+ *
+ * The V8 heap grows while many objects are processed by the same runtime. Once the memory limit
+ * is reached every further script fails, therefore a runtime is only used for a limited number of
+ * objects. The runtime is created on demand.
+ */
+class Engine
 {
-    protected $__result;
+    /**
+     * Number of objects (workflow runs) which are processed by the same runtime.
+     */
+    public const MAX_OBJECTS = 100;
 
     /**
      * LoggerInterface.
@@ -27,133 +36,140 @@ class Engine extends \V8Js
     protected $logger;
 
     /**
-     * Create v8 engine with some default functionality.
+     * Current runtime.
+     *
+     * @var null|Runtime
+     */
+    protected $runtime;
+
+    /**
+     * Current object (core.object).
+     *
+     * @var mixed
+     */
+    protected $object;
+
+    /**
+     * Processed objects of the current runtime.
+     *
+     * @var int
+     */
+    protected $objects = 0;
+
+    /**
+     * Whether a script was already executed for the current object.
+     *
+     * @var bool
+     */
+    protected $executed = false;
+
+    /**
+     * Init engine.
      */
     public function __construct(LoggerInterface $logger)
     {
-        parent::__construct('core');
         $this->logger = $logger;
-        $this->registerFunctions();
-        $this->setMemoryLimit(268435456);
     }
 
-    public function result($result)
+    /**
+     * Start with a new object. The runtime is only replaced here, scripts of the same object share
+     * one runtime.
+     */
+    public function beginObject(): void
     {
-        $this->__result = $result;
+        if ($this->objects >= self::MAX_OBJECTS) {
+            $this->logger->debug('replace v8 runtime after ['.$this->objects.'] objects', [
+                'category' => static::class,
+            ]);
+
+            $this->reset();
+        }
+
+        ++$this->objects;
+        $this->executed = false;
     }
 
+    /**
+     * Set the object which is available as core.object.
+     */
+    public function setObject($object): void
+    {
+        $this->object = $object;
+
+        if ($this->runtime !== null) {
+            $this->runtime->object = $object;
+        }
+    }
+
+    /**
+     * Execute script.
+     */
+    public function executeString(string $script, string $identifier = '', int $flags = \V8Js::FLAG_NONE)
+    {
+        $first = !$this->executed;
+        $this->executed = true;
+
+        try {
+            return $this->getRuntime()->executeString($script, $identifier, $flags);
+        } catch (\V8JsMemoryLimitException $e) {
+            $this->logger->warning('v8 memory limit exceeded after ['.$this->objects.'] objects, replace v8 runtime', [
+                'category' => static::class,
+            ]);
+
+            // The runtime is not usable anymore.
+            $this->reset();
+
+            // Previous scripts of the same object may have left a state, only the first one can be repeated.
+            if (!$first) {
+                throw new MemoryLimitExceeded('v8 memory limit exceeded', 0, $e);
+            }
+        }
+
+        try {
+            return $this->getRuntime()->executeString($script, $identifier, $flags);
+        } catch (\V8JsMemoryLimitException $e) {
+            $this->reset();
+
+            throw new MemoryLimitExceeded('v8 memory limit exceeded with a new v8 runtime, the object or script requires too much memory', 0, $e);
+        }
+    }
+
+    /**
+     * Get (and reset) the result of the last script.
+     */
     public function getLastResult()
     {
-        $result = $this->__result;
-        $this->__result = null;
-
-        return $result;
+        return $this->runtime === null ? null : $this->runtime->getLastResult();
     }
 
     /**
-     * Convert to UTF16.
+     * Release the current runtime including its V8 heap.
      */
-    public function utf16(string $string): string
+    protected function reset(): void
     {
-        $len = strlen($string);
-        $new = '';
+        $this->runtime = null;
+        $this->objects = 0;
+        gc_collect_cycles();
+    }
 
-        for ($i = 0; $i < $len; ++$i) {
-            $new .= "{$string[$i]}\000";
+    /**
+     * Get current runtime.
+     */
+    protected function getRuntime(): Runtime
+    {
+        if ($this->runtime === null) {
+            $this->runtime = $this->createRuntime();
+            $this->runtime->object = $this->object;
         }
 
-        return $new;
+        return $this->runtime;
     }
 
     /**
-     * Create UUIDv4.
+     * Create runtime.
      */
-    public function uuidv4(): string
+    protected function createRuntime(): Runtime
     {
-        return sprintf(
-            '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-            // 32 bits for "time_low"
-            mt_rand(0, 0xFFFF),
-            mt_rand(0, 0xFFFF),
-
-            // 16 bits for "time_mid"
-            mt_rand(0, 0xFFFF),
-
-            // 16 bits for "time_hi_and_version",
-            // four most significant bits holds version number 4
-            mt_rand(0, 0x0FFF) | 0x4000,
-
-            // 16 bits, 8 bits for "clk_seq_hi_res",
-            // 8 bits for "clk_seq_low",
-            // two most significant bits holds zero and one for variant DCE1.1
-            mt_rand(0, 0x3FFF) | 0x8000,
-
-            // 48 bits for "node"
-            mt_rand(0, 0xFFFF),
-            mt_rand(0, 0xFFFF),
-            mt_rand(0, 0xFFFF)
-        );
-    }
-
-    /**
-     * Create MongoDB\BSON\UTCDateTime.
-     */
-    public function isoDate($miliseconds = null): UTCDateTime
-    {
-        return new UTCDateTime($miliseconds);
-    }
-
-    /**
-     * Create MongoDB\BSON\ObjectId.
-     */
-    public function objectId(?string $id = null): ObjectId
-    {
-        return new ObjectId($id);
-    }
-
-    public function hmacHash(string $data, string $secret, string $algo = 'sha256'): string
-    {
-        return hash_hmac($algo, $data, $secret);
-    }
-
-    public function reduceImageFileSizeByBlob(string $blob, int $quality = 50): string
-    {
-        $image = new \Imagick();
-        $image->readImageBlob(base64_decode($blob));
-        $image->stripImage();
-
-        switch (strtolower($image->getImageFormat())) {
-            case 'jpeg':
-            case 'jpg':
-                $image->setImageCompression(\Imagick::COMPRESSION_JPEG);
-                $image->setImageCompressionQuality($quality);
-
-                break;
-            case 'webp':
-                $image->setImageCompressionQuality($quality);
-
-                break;
-            case 'png':
-                $image->setOption('png:compression-level', '9');
-
-                break;
-        }
-
-        $result = $image->getImageBlob();
-        $image->clear();
-
-        return base64_encode($result);
-    }
-
-    /**
-     * Register functions.
-     */
-    protected function registerFunctions(): void
-    {
-        $this->crypt = [
-            'hash' => function ($algo, $data, $raw_output = false) {
-                return hash($algo, $data, $raw_output);
-            },
-        ];
+        return new Runtime($this->logger);
     }
 }
