@@ -19,6 +19,7 @@ use Tubee\AttributeMap\Diff;
 use Tubee\AttributeMap\Exception;
 use Tubee\AttributeMap\Transform;
 use Tubee\V8\Engine as V8Engine;
+use Tubee\V8\Exception\MemoryLimitExceeded;
 
 class AttributeMap implements AttributeMapInterface
 {
@@ -74,7 +75,7 @@ class AttributeMap implements AttributeMapInterface
      */
     public function map(array $data): array
     {
-        $this->v8->object = $data;
+        $this->v8->setObject($data);
 
         $result = [];
         foreach ($this->map as $value) {
@@ -261,6 +262,9 @@ class AttributeMap implements AttributeMapInterface
                             'value' => $value,
                         ]);
                     }
+                } catch (MemoryLimitExceeded $e) {
+                    // Do not write an object without this attribute.
+                    throw $e;
                 } catch (\Exception $e) {
                     $this->logger->warning('failed to execute script ['.$value['value'].'] of attribute ['.$attr.']', [
                         'category' => static::class,

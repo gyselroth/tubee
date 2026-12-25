@@ -22,6 +22,7 @@ use Tubee\Resource\AbstractResource;
 use Tubee\Resource\AttributeResolver;
 use Tubee\Resource\Factory as ResourceFactory;
 use Tubee\V8\Engine as V8Engine;
+use Tubee\V8\Exception\MemoryLimitExceeded;
 use Tubee\Workflow\Map;
 use Tubee\Workflow\WorkflowInterface;
 
@@ -171,6 +172,9 @@ class Workflow extends AbstractResource implements WorkflowInterface
      */
     protected function checkCondition(array $object): bool
     {
+        // Always the first step for an object, the v8 runtime may be replaced here.
+        $this->v8->beginObject();
+
         if ($this->condition === null) {
             $this->logger->debug('no workflow condition set for workflow ['.$this->getIdentifier().']', [
                 'category' => static::class,
@@ -184,10 +188,13 @@ class Workflow extends AbstractResource implements WorkflowInterface
         ]);
 
         try {
-            $this->v8->object = $object;
+            $this->v8->setObject($object);
             $this->v8->executeString($this->condition, '', \V8Js::FLAG_FORCE_ARRAY);
 
             return (bool) $this->v8->getLastResult();
+        } catch (MemoryLimitExceeded $e) {
+            // Not a condition which does not match, the object must not be skipped silently.
+            throw $e;
         } catch (\Exception $e) {
             $this->logger->error('failed execute workflow condition ['.$this->condition.']', [
                 'category' => static::class,
