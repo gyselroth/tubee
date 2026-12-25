@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f677b66dfc594d1bcfd529c9ff58ed5c",
+    "content-hash": "ce458aa064046090809133b40b738a1d",
     "packages": [
         {
             "name": "bramus/ansi-php",
@@ -918,16 +918,16 @@
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "2.6.2",
+            "version": "2.6.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd"
+                "reference": "3cecfccb76385ca591302f0b1ee66f57e1b63652"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
-                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/3cecfccb76385ca591302f0b1ee66f57e1b63652",
+                "reference": "3cecfccb76385ca591302f0b1ee66f57e1b63652",
                 "shasum": ""
             },
             "require": {
@@ -982,7 +982,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/2.6.2"
+                "source": "https://github.com/guzzle/promises/tree/2.6.3"
             },
             "funding": [
                 {
@@ -998,8 +998,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T03:45:23+00:00",
-            "published-time": "2026-11-21T03:46:19+00:00"
+            "time": "2026-12-25T19:48:14+00:00",
+            "published-time": "2026-12-25T19:49:24+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
@@ -1247,16 +1247,16 @@
         },
         {
             "name": "gyselroth/mongodb-php-task-scheduler",
-            "version": "v5.1.2",
+            "version": "v5.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/gyselroth/php-task-scheduler.git",
-                "reference": "b3ec8f5985ab7a03b440e70cfd79fdb9e141f6c3"
+                "reference": "bad651ce69bff8b066a28c9dafccf59aab6ccc49"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/gyselroth/php-task-scheduler/zipball/b3ec8f5985ab7a03b440e70cfd79fdb9e141f6c3",
-                "reference": "b3ec8f5985ab7a03b440e70cfd79fdb9e141f6c3",
+                "url": "https://api.github.com/repos/gyselroth/php-task-scheduler/zipball/bad651ce69bff8b066a28c9dafccf59aab6ccc49",
+                "reference": "bad651ce69bff8b066a28c9dafccf59aab6ccc49",
                 "shasum": ""
             },
             "require": {
@@ -1302,10 +1302,10 @@
             ],
             "support": {
                 "issues": "https://github.com/gyselroth/php-task-scheduler/issues",
-                "source": "https://github.com/gyselroth/php-task-scheduler/tree/v5.1.2"
+                "source": "https://github.com/gyselroth/php-task-scheduler/tree/v5.1.4"
             },
-            "time": "2026-12-25T15:50:11+00:00",
-            "published-time": "2026-12-25T15:56:02+00:00"
+            "time": "2026-12-25T23:01:29+00:00",
+            "published-time": "2026-12-25T23:08:50+00:00"
         },
         {
             "name": "gyselroth/stream-iterator",

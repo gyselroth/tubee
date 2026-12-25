@@ -1,3 +1,10 @@
+## 3.0.3
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sat Dec 26 00:15:00 CEST 2026
+
+### Bugfix
+* Task-Scheduler: upgraded to v5.1.4
+
 ## 3.0.2
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Fri Dec 25 17:10:00 CEST 2026
