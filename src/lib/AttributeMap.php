@@ -235,7 +235,7 @@ class AttributeMap implements AttributeMapInterface
                         $result = Helper::getArrayValue($data, $value['value']);
                     }
                 } catch (\Exception $e) {
-                    $this->logger->warning('failed to resolve value of map attribute ['.$attr.'] from ['.$value['value'].']', [
+                    $this->logger->debug('failed to resolve value of map attribute ['.$attr.'] from ['.$value['value'].']', [
                         'category' => static::class,
                         'exception' => $e,
                     ]);
