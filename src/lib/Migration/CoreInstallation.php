@@ -107,6 +107,8 @@ class CoreInstallation implements DeltaInterface
         $this->db->relations->createIndex(['endpoints' => 1]);
         $this->db->relations->createIndex(['namespace' => 1, 'name' => 1], ['unique' => true]);
         $this->db->relations->createIndex(['data.relation.namespace' => 1, 'data.relation.collection' => 1, 'data.relation.object' => 1]);
+        // The object must be the first field: MongoDB can only limit the first field of an index on an array.
+        $this->db->relations->createIndex(['data.relation.object' => 1]);
 
         if (!$this->namespace_factory->has('default')) {
             $this->namespace_factory->add([
@@ -156,6 +158,17 @@ class CoreInstallation implements DeltaInterface
 
         // remove taskscheduler jobs after 5 days
         $this->db->taskscheduler->createIndex(['created' => 1], ['expireAfterSeconds' => 432000]);
+
+        // Used by the task scheduler to find open jobs and child jobs. Both indexes are partial on purpose:
+        // queries without a sort must not use them, otherwise the result is ordered by status.
+        $this->db->taskscheduler->createIndex(['status' => 1, 'created' => 1], [
+            'name' => 'open_status_created',
+            'partialFilterExpression' => ['status' => ['$lt' => 3]],
+        ]);
+        $this->db->taskscheduler->createIndex(['data.parent' => 1, 'status' => 1], [
+            'name' => 'child_parent_status',
+            'partialFilterExpression' => ['data.parent' => ['$exists' => true]],
+        ]);
 
         return true;
     }
