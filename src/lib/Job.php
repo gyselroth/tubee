@@ -88,21 +88,27 @@ class Job extends AbstractResource implements JobInterface
             'namespace' => $this->namespace->getName(),
             'data' => $this->getData(),
             'status' => function () use ($resource, $scheduler) {
-                $process = iterator_to_array($scheduler->getJobs([
+                $process = null;
+
+                // The most recent process reflects the state of the job: this is the next planned one, or the
+                // last one if there is no next. The order of the result is not defined without a sort.
+                foreach ($scheduler->getJobs([
                     'data.job' => $resource->getName(),
                     'data.namespace' => $this->namespace->getName(),
                     'data.parent' => ['$exists' => false],
-                ]));
+                ]) as $current) {
+                    $current = $current->toArray();
 
-                $process = end($process);
+                    if ($process === null || (int) (string) $current['created'] >= (int) (string) $process['created']) {
+                        $process = $current;
+                    }
+                }
 
-                if ($process === false) {
+                if ($process === null) {
                     return [
                         'status' => false,
                     ];
                 }
-
-                $process = $process->toArray();
 
                 return [
                     'status' => true,

@@ -1,3 +1,11 @@
+## 3.0.4
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sat Dec 26 11:10:00 CEST 2026
+
+### Bugfix
+* Fix for process sorting
+* Fix for correct job status
+
 ## 3.0.3
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sat Dec 26 00:15:00 CEST 2026

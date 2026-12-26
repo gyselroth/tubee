@@ -72,7 +72,7 @@ class Factory
         $filter = $this->prepareQuery($namespace, $query);
         $that = $this;
 
-        return $this->resource_factory->getAllFrom($this->db->{$this->scheduler->getJobQueue()}, $filter, $offset, $limit, $sort, function (array $resource) use ($namespace, $that) {
+        return $this->resource_factory->getAllFrom($this->db->{$this->scheduler->getJobQueue()}, $filter, $offset, $limit, $this->prepareSort($sort), function (array $resource) use ($namespace, $that) {
             return $that->build($resource, $namespace);
         });
     }
@@ -136,7 +136,7 @@ class Factory
 
         return $this->resource_factory->watchFrom($this->db->{$this->scheduler->getJobQueue()}, $after, $existing, $filter, function (array $resource) use ($namespace, $that) {
             return $that->build($resource, $namespace);
-        }, $offset, $limit, $sort);
+        }, $offset, $limit, $this->prepareSort($sort));
     }
 
     /**
@@ -145,6 +145,14 @@ class Factory
     public function build(array $process, ResourceNamespaceInterface $namespace): ProcessInterface
     {
         return $this->resource_factory->initResource(new ProcessWrapper($process, $namespace, $this->log_factory));
+    }
+
+    /**
+     * Sort by creation date by default, otherwise the order depends on the index used by MongoDB.
+     */
+    protected function prepareSort(?array $sort = null): array
+    {
+        return empty($sort) ? ['created' => 1, '_id' => 1] : $sort;
     }
 
     /**
