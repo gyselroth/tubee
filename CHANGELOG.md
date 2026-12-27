@@ -1,3 +1,11 @@
+## 3.0.5
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Dec 27 13:10:00 CEST 2026
+
+### Bugfix
+* Ldap-Endpoint: referrals off
+* Relations: load objects and relations in batches
+
 ## 3.0.4
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sat Dec 26 11:10:00 CEST 2026
