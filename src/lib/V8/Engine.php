@@ -48,6 +48,13 @@ class Engine
     protected $object;
 
     /**
+     * Whether the current object is not available within the runtime yet.
+     *
+     * @var bool
+     */
+    protected $changed = false;
+
+    /**
      * Processed objects of the current runtime.
      *
      * @var int
@@ -93,10 +100,7 @@ class Engine
     public function setObject($object): void
     {
         $this->object = $object;
-
-        if ($this->runtime !== null) {
-            $this->runtime->object = $object;
-        }
+        $this->changed = true;
     }
 
     /**
@@ -157,7 +161,12 @@ class Engine
     {
         if ($this->runtime === null) {
             $this->runtime = $this->createRuntime();
-            $this->runtime->object = $this->object;
+            $this->changed = true;
+        }
+
+        if ($this->changed) {
+            $this->runtime->setObject($this->object);
+            $this->changed = false;
         }
 
         return $this->runtime;
