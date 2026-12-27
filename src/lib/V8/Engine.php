@@ -44,8 +44,6 @@ class Engine
 
     /**
      * Current object (core.object).
-     *
-     * @var mixed
      */
     protected $object;
 
