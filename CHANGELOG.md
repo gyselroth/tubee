@@ -1,3 +1,10 @@
+## 3.0.6
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Sun Dec 27 21:00:00 CEST 2026
+
+### Bugfix
+* V8: various fixes
+
 ## 3.0.5
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sun Dec 27 13:10:00 CEST 2026
