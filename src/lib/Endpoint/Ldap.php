@@ -132,6 +132,8 @@ class Ldap extends AbstractEndpoint
 
         $this->ldap->connect($this->uri);
 
+        $this->ldap->setOption(LDAP_OPT_REFERRALS, 0);
+
         foreach ($this->options as $opt => $value) {
             $this->ldap->setOption(constant($opt), $value);
         }

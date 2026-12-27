@@ -50,7 +50,8 @@ class LdapTest extends TestCase
     public function testSetupSetOptions()
     {
         $client = $this->createMock(LdapClient::class);
-        $client->expects($this->exactly(2))->method('setOption');
+        // referrals are disabled by default + 2 configured options
+        $client->expects($this->exactly(3))->method('setOption');
         $ldap = new Ldap('foo', EndpointInterface::TYPE_DESTINATION, $client, $this->createMock(CollectionInterface::class), $this->createMock(WorkflowFactory::class), $this->createMock(LoggerInterface::class));
         $ldap->setLdapOptions([
             'options' => [

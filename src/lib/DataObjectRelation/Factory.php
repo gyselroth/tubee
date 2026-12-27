@@ -29,6 +29,11 @@ class Factory
     public const COLLECTION_NAME = 'relations';
 
     /**
+     * Number of relations which are resolved at once.
+     */
+    public const BATCH_SIZE = 500;
+
+    /**
      * Database.
      *
      * @var Database
@@ -149,35 +154,26 @@ class Factory
             ];
         }
 
-        $that = $this;
-        $logger = $this->logger;
-        $resource_factory = $this->resource_factory;
-        $db = $this->db;
-
-        return $this->resource_factory->getAllFrom($this->db->{self::COLLECTION_NAME}, $filter, $offset, $limit, $sort, function (array $resource) use ($object, $relation, $logger, $resource_factory, $db, $that) {
-            $object_1 = $resource['data']['relation'][0];
-            $object_2 = $resource['data']['relation'][1];
-            $related = $object_1;
-
-            if ($object_1 == $relation) {
-                $related = $object_2;
-            }
-
-            try {
-                $related = $object->getCollection()->getResourceNamespace()->switch($related['namespace'])->getCollection($related['collection'])->getObject(['name' => $related['object']]);
-
-                return $that->build($resource, $related);
-            } catch (NotFound $e) {
-                $logger->error('could not resolve related data object, drop relation', [
-                    'category' => static::class,
-                    'exception' => $e,
-                ]);
-
-                $resource_factory->deleteFrom($db->{Factory::COLLECTION_NAME}, $resource['_id']);
-
-                return null;
-            }
+        $relations = $this->resource_factory->getAllFrom($this->db->{self::COLLECTION_NAME}, $filter, $offset, $limit, $sort, function (array $resource) {
+            return $resource;
         });
+
+        // Only valid for this call: a changed collection is recognized with the next object.
+        $collections = [];
+        $batch = [];
+
+        foreach ($relations as $id => $resource) {
+            $batch[$id] = $resource;
+
+            if (count($batch) >= self::BATCH_SIZE) {
+                yield from $this->resolveRelations($object, $relation, $batch, $collections);
+                $batch = [];
+            }
+        }
+
+        yield from $this->resolveRelations($object, $relation, $batch, $collections);
+
+        return $relations->getReturn();
     }
 
     /**
@@ -375,5 +371,56 @@ class Factory
         }
 
         return $filter;
+    }
+
+    /**
+     * Resolve the related objects of multiple relations using one query for each collection.
+     */
+    protected function resolveRelations(DataObjectInterface $object, array $relation, array $resources, array &$collections): \Generator
+    {
+        $related = [];
+        $names = [];
+        $objects = [];
+        $seen = [];
+
+        foreach ($resources as $id => $resource) {
+            $related[$id] = $resource['data']['relation'][0];
+
+            if ($related[$id] == $relation) {
+                $related[$id] = $resource['data']['relation'][1];
+            }
+
+            $key = $related[$id]['namespace'].'::'.$related[$id]['collection'];
+            $names[$key][] = $related[$id]['object'];
+
+            if (!isset($collections[$key])) {
+                $collections[$key] = $object->getCollection()->getResourceNamespace()->switch($related[$id]['namespace'])->getCollection($related[$id]['collection']);
+            }
+        }
+
+        foreach ($names as $key => $list) {
+            foreach ($collections[$key]->getObjects(['name' => ['$in' => array_values(array_unique($list))]]) as $found) {
+                // Ambiguous names are resolved (and rejected) by the single query below.
+                $objects[$key][$found->getName()] = isset($seen[$key][$found->getName()]) ? null : $found;
+                $seen[$key][$found->getName()] = true;
+            }
+        }
+
+        foreach ($resources as $id => $resource) {
+            $key = $related[$id]['namespace'].'::'.$related[$id]['collection'];
+            $name = $related[$id]['object'];
+
+            try {
+                // Verify a missing object with a single query before the relation gets dropped.
+                yield $id => $this->build($resource, $objects[$key][$name] ?? $collections[$key]->getObject(['name' => $name]));
+            } catch (NotFound $e) {
+                $this->logger->error('could not resolve related data object, drop relation', [
+                    'category' => static::class,
+                    'exception' => $e,
+                ]);
+
+                $this->resource_factory->deleteFrom($this->db->{self::COLLECTION_NAME}, $resource['_id']);
+            }
+        }
     }
 }
