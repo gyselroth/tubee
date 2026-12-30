@@ -13,8 +13,6 @@ namespace Tubee\Endpoint;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\RequestException;
-use Jenssegers\ImageHash\ImageHash;
-use Jenssegers\ImageHash\Implementations\AverageHash;
 use MongoDB\BSON\Binary;
 use Psr\Log\LoggerInterface;
 use Tubee\AttributeMap\AttributeMapInterface;
@@ -57,6 +55,22 @@ class Polyright extends AbstractRest
     public const ADDITIONAL_ATTR_DIVIDER = ':';
 
     /**
+     * Photos are scaled to this edge length (pixels) before they get compared.
+     */
+    protected const PHOTO_COMPARE_SIZE = 64;
+
+    /**
+     * The scaled photos are compared in PHOTO_COMPARE_GRID x PHOTO_COMPARE_GRID cells.
+     */
+    protected const PHOTO_COMPARE_GRID = 8;
+
+    /**
+     * Max. mean color difference (0-255) of a single cell up to which two photos are considered the same.
+     * Recompressing/scaling the same photo results in differences up to ~8, another shot usually in 17 and more.
+     */
+    protected const PHOTO_MAX_DIFFERENCE = 12.0;
+
+    /**
      * Logger.
      *
      * @var LoggerInterface
@@ -64,17 +78,11 @@ class Polyright extends AbstractRest
     protected $logger;
 
     /**
-     * @var ImageHash
-     */
-    protected $hasher;
-
-    /**
      * Init endpoint.
      */
     public function __construct(string $name, string $type, Client $client, CollectionInterface $collection, WorkflowFactory $workflow, LoggerInterface $logger, array $resource = [])
     {
         $this->logger = $logger;
-        $this->hasher = new ImageHash(new AverageHash());
         parent::__construct($name, $type, $client, $collection, $workflow, $logger, $resource);
     }
 
@@ -368,7 +376,21 @@ class Polyright extends AbstractRest
             'resource' => $uri,
         ]);
 
-        $result = $this->client->get($uri);
+        try {
+            $result = $this->client->get($uri);
+        } catch (RequestException $e) {
+            if ($e->getCode() === 404) {
+                $this->logger->debug('there is no photo for resource [{resource}] on endpoint [{identifier}] yet', [
+                    'category' => static::class,
+                    'identifier' => $this->getIdentifier(),
+                    'resource' => $uri,
+                ]);
+
+                return false;
+            }
+
+            throw $e;
+        }
 
         $this->logger->debug('request to ['.$uri.'] ended with code ['.$result->getStatusCode().']', [
             'category' => static::class,
@@ -379,11 +401,11 @@ class Polyright extends AbstractRest
         }
 
         $endpointPhoto = $result->getBody()->getContents();
-        $endpointPhotoHash = $this->hasher->hash($endpointPhoto);
-        $sourcePhotoHash = $this->hasher->hash($photo->getData());
+        $difference = $this->getPhotoDifference($endpointPhoto, $photo->getData());
 
-        if ($this->hasher->distance($endpointPhotoHash, $sourcePhotoHash) < 5) {
-            $this->logger->debug('photos are similar - do not upload new photo to endpoint [{identifier}]', [
+        if ($difference <= self::PHOTO_MAX_DIFFERENCE) {
+            $this->logger->debug('photos are the same (difference [{difference}]) - do not upload new photo to endpoint [{identifier}]', [
+                'difference' => round($difference, 2),
                 'identifier' => $this->getIdentifier(),
                 'category' => static::class,
             ]);
@@ -391,12 +413,63 @@ class Polyright extends AbstractRest
             return true;
         }
 
-        $this->logger->debug('there is a new photo - upload new photo to endpoint [{identifier}]', [
+        $this->logger->debug('there is a new photo (difference [{difference}]) - upload new photo to endpoint [{identifier}]', [
+            'difference' => round($difference, 2),
             'identifier' => $this->getIdentifier(),
             'category' => static::class,
         ]);
 
         return false;
+    }
+
+    /**
+     * Get the mean color difference (0-255) of the most differing cell of two photos.
+     *
+     * The endpoint may recompress or scale photos, therefore the binary contents can not be compared directly.
+     * Using the most differing cell instead of the mean of the whole photo makes sure that local changes
+     * (e.g. another facial expression in front of the same background) are not averaged out.
+     */
+    protected function getPhotoDifference(string $first, string $second): float
+    {
+        if ($first === $second) {
+            return 0.0;
+        }
+
+        $firstPixels = $this->getPhotoPixels($first);
+        $secondPixels = $this->getPhotoPixels($second);
+        $cellSize = intdiv(self::PHOTO_COMPARE_SIZE, self::PHOTO_COMPARE_GRID);
+        $cells = [];
+
+        foreach ($firstPixels as $i => $value) {
+            $pixel = intdiv($i, 3);
+            $row = intdiv(intdiv($pixel, self::PHOTO_COMPARE_SIZE), $cellSize);
+            $column = intdiv($pixel % self::PHOTO_COMPARE_SIZE, $cellSize);
+            $cell = $row * self::PHOTO_COMPARE_GRID + $column;
+            $cells[$cell] = ($cells[$cell] ?? 0) + abs($value - $secondPixels[$i]);
+        }
+
+        return max($cells) / ($cellSize ** 2 * 3);
+    }
+
+    /**
+     * Get the RGB values of a photo, scaled to PHOTO_COMPARE_SIZE x PHOTO_COMPARE_SIZE.
+     *
+     * @return int[]
+     */
+    protected function getPhotoPixels(string $photo): array
+    {
+        $image = new \Imagick();
+        $image->readImageBlob($photo);
+        $image->setIteratorIndex(0);
+        $image->autoOrient();
+        $image->transformImageColorspace(\Imagick::COLORSPACE_SRGB);
+        $image->setImageBackgroundColor('white');
+        $image->setImageAlphaChannel(\Imagick::ALPHACHANNEL_REMOVE);
+        $image->resizeImage(self::PHOTO_COMPARE_SIZE, self::PHOTO_COMPARE_SIZE, \Imagick::FILTER_BOX, 1);
+        $pixels = $image->exportImagePixels(0, 0, self::PHOTO_COMPARE_SIZE, self::PHOTO_COMPARE_SIZE, 'RGB', \Imagick::PIXEL_CHAR);
+        $image->clear();
+
+        return $pixels;
     }
 
     protected function photoUpload(Binary $attr, string $resourceId): void
