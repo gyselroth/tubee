@@ -1,3 +1,10 @@
+## 3.0.7
+**Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
+**Date**: Wed Dec 30 12:15:00 CEST 2026
+
+### Bugfix
+* Polyright-Endpoint: comparing photos
+
 ## 3.0.6
 **Maintainer**: Sandro Aebischer <aebischer@gyselroth.com>\
 **Date**: Sun Dec 27 21:00:00 CEST 2026
